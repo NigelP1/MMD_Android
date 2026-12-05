@@ -15,6 +15,8 @@ data class Venue(
     val type: VenueType? = null,
     /** The venue's own website */
     val website: String? = null,
+    /** Instagram profile link, e.g. https://www.instagram.com/tate/ */
+    val instagram: String? = null,
     val address: List<String> = emptyList(),
     val location: Coordinate = Coordinate(),
     /** Metres from the search point (nearby results only) */
@@ -29,6 +31,10 @@ data class Venue(
     val events: List<Event>? = null,
 ) {
     val hasEvents: Boolean get() = !events.isNullOrEmpty()
+
+    /** "@tate", from the Instagram link */
+    val instagramHandle: String?
+        get() = instagram?.let { java.net.URI(it.trim()).path }?.split('/')?.firstOrNull { it.isNotEmpty() }?.let { "@$it" }
 }
 
 @Serializable

@@ -13,6 +13,10 @@ import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import uk.makemydaylondon.mmd.ui.explore.VenueLocationMap
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,7 +85,7 @@ import uk.makemydaylondon.mmd.ui.common.WalkingDirectionsRow
 import uk.makemydaylondon.mmd.ui.common.rememberFormatter
 import uk.makemydaylondon.mmd.ui.common.relativeDay
 
-/** A venue: opening status, facilities, My Day, website, how to get there, description and upcoming events. */
+/** A venue: opening status, facilities, My Day, website, how to get there, Instagram, description and upcoming events. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VenueScreen(
@@ -239,6 +243,10 @@ private fun LazyListScope.venueDetails(
 
     item(key = "getting-there") { GettingThere(venue, onShowMap) }
 
+    venue.instagram?.let { instagram ->
+        item(key = "instagram") { InstagramRow(instagram, venue.instagramHandle) }
+    }
+
     venue.description?.takeIf { it.isNotBlank() }?.let { description ->
         item(key = "about") {
             SectionHeader(stringResource(R.string.section_about))
@@ -312,6 +320,20 @@ private fun FacilitiesRow(facilities: Facilities) {
             }
         }
     }
+}
+
+/** "View on Instagram", the call to action Instagram's brand rules ask for beside their glyph */
+@Composable
+private fun InstagramRow(url: String, handle: String?) {
+    val context = LocalContext.current
+    ListItem(
+        modifier = Modifier.clickable(role = Role.Button) { ExternalLinks.openInstagram(context, url) },
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_instagram), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        },
+        headlineContent = { Text(stringResource(R.string.action_view_on_instagram), color = MaterialTheme.colorScheme.primary) },
+        supportingContent = handle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+    )
 }
 
 @Composable

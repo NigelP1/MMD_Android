@@ -29,6 +29,11 @@ object ExternalLinks {
         }
     }
 
+    /** An Instagram profile: in the Instagram app when it's installed, otherwise the browser */
+    fun openInstagram(context: Context, url: String) {
+        start(context, Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
+    }
+
     /** The venue in Google Maps (or another maps app) */
     fun openInMaps(context: Context, venue: Venue) {
         val query = mapsQuery(venue) ?: return

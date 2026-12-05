@@ -33,8 +33,20 @@ class ModelDecodingTest {
         val venue = fixture<DataEnvelope<Venue>>("venue.json").data
 
         assertThat(venue.id).isEqualTo(80)
+        assertThat(venue.instagram).isEqualTo("https://www.instagram.com/stmartininthefields/")
+        assertThat(venue.instagramHandle).isEqualTo("@stmartininthefields")
         assertThat(venue.events).isNotEmpty()
         venue.events!!.forEach { assertThat(it.endsOn).isAtLeast(it.startsOn) }
+    }
+
+    @Test
+    fun instagramHandle() {
+        fun handle(link: String?) = Venue(id = 1, instagram = link).instagramHandle
+
+        assertThat(handle("https://www.instagram.com/tate/")).isEqualTo("@tate")
+        assertThat(handle("https://instagram.com/tate")).isEqualTo("@tate")
+        assertThat(handle("https://www.instagram.com/")).isNull()
+        assertThat(handle(null)).isNull()
     }
 
     @Test

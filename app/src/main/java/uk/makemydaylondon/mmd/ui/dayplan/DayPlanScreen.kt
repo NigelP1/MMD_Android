@@ -65,10 +65,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.platform.LocalContext
 import java.time.LocalDate
 import uk.makemydaylondon.mmd.ui.common.ExternalLinks
+import androidx.annotation.StringRes
+import androidx.compose.material.icons.outlined.FavoriteBorder
 
-private enum class DayPlanTab { DayPlan, Saved }
+private enum class DayPlanTab(@StringRes val title: Int) {
+    DayPlan(R.string.tab_day_plan),
+    Saved(R.string.saved_title),
+    Favourites(R.string.favourites_title),
+}
 
-/** The Day Plan (events and venues planned, by day) and the list of saved events. */
+/** The Day Plan (events and venues planned, by day), saved events and favourite venues. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DayPlanScreen(
@@ -89,7 +95,7 @@ fun DayPlanScreen(
     val planDays = DayPlanViewModel.group(state.plannedEvents, state.plannedVenues).map { it.day }
 
     MmdScaffold(
-        stringResource(if (tab == DayPlanTab.DayPlan) R.string.tab_day_plan else R.string.saved_title),
+        stringResource(tab.title),
         onBack = null,
         actions = {
             if (signedIn == true && tab == DayPlanTab.DayPlan && planDays.isNotEmpty()) {
@@ -122,7 +128,7 @@ fun DayPlanScreen(
                                         onClick = { tab = option },
                                         shape = SegmentedButtonDefaults.itemShape(option.ordinal, DayPlanTab.entries.size),
                                     ) {
-                                        Text(stringResource(if (option == DayPlanTab.DayPlan) R.string.tab_day_plan else R.string.saved_title))
+                                        Text(stringResource(option.title))
                                     }
                                 }
                             }
@@ -152,21 +158,31 @@ private fun LazyListScope.content(
     selection: DetailSelection?,
 ) {
     val loadError = state.error
-    val isEmpty = if (tab == DayPlanTab.DayPlan) state.plannedEvents.isEmpty() && state.plannedVenues.isEmpty() else state.events.isEmpty()
+    val isEmpty = when (tab) {
+        DayPlanTab.DayPlan -> state.plannedEvents.isEmpty() && state.plannedVenues.isEmpty()
+        DayPlanTab.Saved -> state.events.isEmpty()
+        DayPlanTab.Favourites -> state.favourites.isEmpty()
+    }
 
     when {
         loadError != null && state.isEmpty -> item(key = "error") {
-            EmptyState(Icons.Outlined.CloudOff, stringResource(R.string.saved_load_failed), loadError.userMessage()) {
+            val title = if (tab == DayPlanTab.Favourites) R.string.favourites_load_failed else R.string.saved_load_failed
+            EmptyState(Icons.Outlined.CloudOff, stringResource(title), loadError.userMessage()) {
                 Button(onClick = viewModel::retry) { Text(stringResource(R.string.action_try_again)) }
             }
         }
         isEmpty -> item(key = "empty") {
             if (state.isLoading) {
                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            } else if (tab == DayPlanTab.DayPlan) {
-                EmptyState(Icons.Outlined.WbSunny, stringResource(R.string.day_plan_empty_title), stringResource(R.string.day_plan_empty_message))
             } else {
-                EmptyState(Icons.Outlined.BookmarkBorder, stringResource(R.string.saved_empty_title), stringResource(R.string.saved_empty_message))
+                when (tab) {
+                    DayPlanTab.DayPlan ->
+                        EmptyState(Icons.Outlined.WbSunny, stringResource(R.string.day_plan_empty_title), stringResource(R.string.day_plan_empty_message))
+                    DayPlanTab.Saved ->
+                        EmptyState(Icons.Outlined.BookmarkBorder, stringResource(R.string.saved_empty_title), stringResource(R.string.saved_empty_message))
+                    DayPlanTab.Favourites ->
+                        EmptyState(Icons.Outlined.FavoriteBorder, stringResource(R.string.favourites_empty_title), stringResource(R.string.favourites_empty_message))
+                }
             }
         }
         // One section per day: events planned then, and venues to visit
@@ -179,8 +195,17 @@ private fun LazyListScope.content(
                 PlannedVenueRow(planned, viewModel, onOpenVenue, selection)
             }
         }
-        else -> items(state.events, key = { "s-${it.eventId}" }) { saved ->
+        tab == DayPlanTab.Saved -> items(state.events, key = { "s-${it.eventId}" }) { saved ->
             SavedEventRow(saved, isPlanned = state.isPlanned(saved.eventId), viewModel, onOpenEvent, selection)
+        }
+        else -> items(state.favourites, key = { "f-${it.venueId}" }) { favourite ->
+            val venue = favourite.venue ?: return@items
+            VenueSummaryRow(
+                venue,
+                menu = listOf(stringResource(R.string.action_remove_from_favourites) to { viewModel.unfavourite(favourite) }),
+                onOpenVenue = onOpenVenue,
+                selection = selection,
+            )
         }
     }
 }
@@ -263,6 +288,22 @@ private fun PlannedEventRow(
 @Composable
 private fun PlannedVenueRow(planned: PlannedVenue, viewModel: DayPlanViewModel, onOpenVenue: (Int) -> Unit, selection: DetailSelection?) {
     val venue = planned.venue ?: return
+    VenueSummaryRow(
+        venue,
+        menu = listOf(stringResource(R.string.action_remove_from_day_plan) to { viewModel.removePlan(planned) }),
+        onOpenVenue = onOpenVenue,
+        selection = selection,
+    )
+}
+
+/** A venue in the Day Plan or Favourites, with its actions behind a "more" button */
+@Composable
+private fun VenueSummaryRow(
+    venue: PlannedVenue.VenueSummary,
+    menu: List<Pair<String, () -> Unit>>,
+    onOpenVenue: (Int) -> Unit,
+    selection: DetailSelection?,
+) {
     val selected = selection?.eventId == null && selection?.venueId == venue.id
     ListItem(
         modifier = Modifier.selectableRow(selected) { onOpenVenue(venue.id) },
@@ -270,9 +311,7 @@ private fun PlannedVenueRow(planned: PlannedVenue, viewModel: DayPlanViewModel, 
         leadingContent = { VenueBadge(venue.type, hasEvents = true, size = 36.dp) },
         headlineContent = { Text(venue.name) },
         supportingContent = { venue.type?.let { Text(it.name.replaceFirstChar(Char::titlecase)) } },
-        trailingContent = {
-            RowMenu(venue.name, listOf(stringResource(R.string.action_remove_from_day_plan) to { viewModel.removePlan(planned) }))
-        },
+        trailingContent = { RowMenu(venue.name, menu) },
     )
 }
 

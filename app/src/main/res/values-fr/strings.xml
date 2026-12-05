@@ -50,7 +50,7 @@
     <string name="section_upcoming_events">Événements à venir</string>
     <string name="section_venue">Lieu</string>
     <string name="in_day_plan">Au programme : %1$s</string>
-    <string name="venue_log_in_to_plan">Connectez-vous pour planifier votre journée.</string>
+    <string name="venue_log_in_to_plan">Connectez-vous pour enregistrer vos favoris et planifier votre journée.</string>
     <string name="venue_no_events">Aucun événement annoncé pour le moment. Consultez le site web du lieu.</string>
     <string name="action_add_to_day_plan">Ajouter au programme</string>
     <string name="action_add_another_day">Ajouter à un autre jour</string>
@@ -90,7 +90,7 @@
     <!-- Programme et événements enregistrés -->
     <string name="saved_title">Enregistrés</string>
     <string name="saved_signed_out_title">Enregistrez des événements pour plus tard</string>
-    <string name="saved_signed_out_message">Connectez-vous pour enregistrer des événements, planifier vos journées et recevoir un rappel avant la fin des événements.</string>
+    <string name="saved_signed_out_message">Connectez-vous pour enregistrer des événements et des lieux favoris, planifier vos journées et recevoir un rappel avant la fin des événements.</string>
     <string name="saved_load_failed">Impossible de charger vos événements</string>
     <string name="saved_empty_title">Aucun événement enregistré</string>
     <string name="saved_empty_message">Ouvrez un événement et appuyez sur « Enregistrer ».</string>
@@ -176,7 +176,7 @@
 
     <!-- Suppression du compte -->
     <string name="delete_account_title">Supprimer le compte</string>
-    <string name="delete_account_warning">Cette action supprime définitivement votre compte, vos centres d’intérêt, vos événements enregistrés et votre programme, et vous déconnecte sur tous vos appareils. Elle est irréversible.</string>
+    <string name="delete_account_warning">Cette action supprime définitivement votre compte, vos centres d’intérêt, vos événements enregistrés, votre programme et vos favoris, et vous déconnecte sur tous vos appareils. Elle est irréversible.</string>
     <string name="delete_with_password">Mot de passe</string>
     <string name="delete_with_code">Code par e-mail</string>
     <string name="delete_with_code_help">Utilisez un code envoyé par e-mail si vous vous connectez avec Google ou une clé d’accès.</string>
@@ -257,4 +257,10 @@
     <string name="day_plan_share_footer">Planifié avec MapMyDay</string>
     <string name="action_share_day_plan">Partager le programme</string>
     <string name="action_share_day">Partager %1$s</string>
+    <string name="action_add_to_favourites">Ajouter aux favoris</string>
+    <string name="action_remove_from_favourites">Retirer des favoris</string>
+    <string name="favourites_title">Favoris</string>
+    <string name="favourites_empty_title">Aucun favori pour le moment</string>
+    <string name="favourites_empty_message">Ouvrez un lieu et appuyez sur « Ajouter aux favoris ».</string>
+    <string name="favourites_load_failed">Impossible de charger vos favoris</string>
 </resources>

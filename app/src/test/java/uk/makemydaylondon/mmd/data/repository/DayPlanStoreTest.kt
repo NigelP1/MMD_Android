@@ -43,6 +43,9 @@ class DayPlanStoreTest {
     private fun plannedJson(id: Int, eventId: Int, day: String, time: String? = null) =
         """{"id":$id,"day":"$day","event":${eventJson(eventId, "2026-11-20", "2026-12-20", time)},"venue":{"id":7,"name":"Tate"}}"""
 
+    private fun favouriteJson(venueId: Int, addedAt: String) =
+        """{"venue_id":$venueId,"added_at":"$addedAt","venue":{"id":$venueId,"name":"Venue $venueId","address":[],"location":{}}}"""
+
     @Before
     fun setUp() {
         server.dispatcher = object : Dispatcher() {
@@ -54,6 +57,9 @@ class DayPlanStoreTest {
                     "GET /api/v1/me/planned-events" ->
                         """{"data":[${plannedJson(21, 2, "2026-12-02")},${plannedJson(20, 1, "2026-11-21", "19:00")},${plannedJson(22, 1, "2026-12-02", "10:00")}]}"""
                     "GET /api/v1/me/planned-venues" -> """{"data":[{"id":5,"day":"2026-11-20","venue":{"id":7,"name":"Tate"}}]}"""
+                    "GET /api/v1/me/favourite-venues" -> """{"data":[${favouriteJson(8, "2026-11-02T09:00:00+00:00")},${favouriteJson(7, "2026-11-01T09:00:00+00:00")}]}"""
+                    "PUT /api/v1/me/favourite-venues/9" -> """{"data":${favouriteJson(9, "2026-11-30T12:00:00+00:00")}}"""
+                    "DELETE /api/v1/me/favourite-venues/8" -> return MockResponse.Builder().code(204).build()
                     "POST /api/v1/me/planned-events" -> """{"data":${plannedJson(30, 3, "2026-11-25")}}"""
                     "POST /api/v1/me/saved-events" -> """{"data":${savedJson(3, "2026-11-25")}}"""
                     "DELETE /api/v1/me/saved-events/2", "DELETE /api/v1/me/planned-events/20" -> return MockResponse.Builder().code(204).build()
@@ -90,6 +96,7 @@ class DayPlanStoreTest {
         assertThat(state.plannedEvents.map { it.id }).containsExactly(20, 22, 21).inOrder()
         assertThat(state.plansForEvent(1).map { it.day.toString() }).containsExactly("2026-11-21", "2026-12-02")
         assertThat(state.plansForVenue(7).map { it.id }).containsExactly(5)
+        assertThat(state.favourites.map { it.venueId }).containsExactly(8, 7).inOrder()
         // Saved events are remembered for the event screen
         assertThat(venues.cachedEvent(2)?.title).isEqualTo("Event 2")
 
@@ -113,6 +120,16 @@ class DayPlanStoreTest {
         store.removePlan(store.state.value.plansForEvent(1).first())
         assertThat(store.state.value.plansForEvent(1).map { it.id }).containsExactly(22)
         assertThat(store.state.value.isSaved(1)).isTrue()
+    }
+
+    @Test
+    fun favouritesAreNewestFirst() = runBlocking {
+        signIn()
+        store.setFavourite(true, venueId = 9)
+        assertThat(store.state.value.favourites.map { it.venueId }).containsExactly(9, 8, 7).inOrder()
+        store.setFavourite(false, venueId = 8)
+        assertThat(store.state.value.isFavourite(8)).isFalse()
+        assertThat(store.state.value.changingFavourites).isEmpty()
     }
 
     @Test

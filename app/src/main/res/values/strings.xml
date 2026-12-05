@@ -51,7 +51,7 @@
     <string name="section_upcoming_events">Upcoming events</string>
     <string name="section_venue">Venue</string>
     <string name="in_day_plan">In Day Plan: %1$s</string>
-    <string name="venue_log_in_to_plan">Log in to plan your day.</string>
+    <string name="venue_log_in_to_plan">Log in to save favourites and plan your day.</string>
     <string name="venue_no_events">No events listed yet. Check the venue\'s website.</string>
     <string name="action_add_to_day_plan">Add to Day Plan</string>
     <string name="action_add_another_day">Add to another day</string>
@@ -91,7 +91,7 @@
     <!-- Day Plan and saved events -->
     <string name="saved_title">Saved</string>
     <string name="saved_signed_out_title">Save events for later</string>
-    <string name="saved_signed_out_message">Log in to save events, plan your days and get a reminder before events end.</string>
+    <string name="saved_signed_out_message">Log in to save events and favourite venues, plan your days and get a reminder before events end.</string>
     <string name="saved_load_failed">Couldn\'t load your events</string>
     <string name="saved_empty_title">No saved events</string>
     <string name="saved_empty_message">Open an event and tap Save.</string>
@@ -177,7 +177,7 @@
 
     <!-- Deleting the account -->
     <string name="delete_account_title">Delete account</string>
-    <string name="delete_account_warning">This permanently deletes your account, interests, saved events and Day Plan, and logs you out on every device. It can\'t be undone.</string>
+    <string name="delete_account_warning">This permanently deletes your account, interests, saved events, Day Plan and favourites, and logs you out on every device. It can\'t be undone.</string>
     <string name="delete_with_password">Password</string>
     <string name="delete_with_code">Emailed code</string>
     <string name="delete_with_code_help">Use an emailed code if you log in with Google or a passkey.</string>
@@ -258,4 +258,10 @@
     <string name="day_plan_share_footer">Planned with MapMyDay</string>
     <string name="action_share_day_plan">Share Day Plan</string>
     <string name="action_share_day">Share %1$s</string>
+    <string name="action_add_to_favourites">Add to Favourites</string>
+    <string name="action_remove_from_favourites">Remove from Favourites</string>
+    <string name="favourites_title">Favourites</string>
+    <string name="favourites_empty_title">No favourites yet</string>
+    <string name="favourites_empty_message">Open a venue and tap Add to Favourites.</string>
+    <string name="favourites_load_failed">Couldn\'t load your favourites</string>
 </resources>

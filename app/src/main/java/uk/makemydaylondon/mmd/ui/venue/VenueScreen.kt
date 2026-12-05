@@ -31,6 +31,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Accessible
 import androidx.compose.material.icons.filled.DirectionsBus
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
@@ -86,7 +88,7 @@ import uk.makemydaylondon.mmd.ui.common.WalkingDirectionsRow
 import uk.makemydaylondon.mmd.ui.common.rememberFormatter
 import uk.makemydaylondon.mmd.ui.common.relativeDay
 
-/** A venue: opening status, facilities, the Day Plan, website, how to get there, Instagram, description and upcoming events. */
+/** A venue: opening status, facilities, favourite, the Day Plan, website, how to get there, Instagram, description and upcoming events. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VenueScreen(
@@ -136,6 +138,7 @@ fun VenueScreen(
                                 signedIn = signedIn,
                                 onAddToDayPlan = { if (signedIn) pickingDay = true else onLogIn() },
                                 onRemovePlan = viewModel::removePlan,
+                                onSetFavourite = { if (signedIn) viewModel.setFavourite(it) else onLogIn() },
                                 onOpenEvent = { onOpenEvent(s.value.id, it) },
                                 onShowMap = onShowMap,
                             )
@@ -202,6 +205,7 @@ private fun LazyListScope.venueDetails(
     signedIn: Boolean,
     onAddToDayPlan: () -> Unit,
     onRemovePlan: (uk.makemydaylondon.mmd.data.model.PlannedVenue) -> Unit,
+    onSetFavourite: (Boolean) -> Unit,
     onOpenEvent: (Int) -> Unit,
     onShowMap: () -> Unit,
 ) {
@@ -209,6 +213,18 @@ private fun LazyListScope.venueDetails(
 
     // The Day Plan: the days this venue is planned for, and a button to add another
     item(key = "dayplan-divider") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+
+    // Favourite
+    item(key = "favourite") {
+        val isFavourite = dayPlan.isFavourite(venue.id)
+        DetailRow(
+            if (isFavourite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            stringResource(if (isFavourite) R.string.action_remove_from_favourites else R.string.action_add_to_favourites),
+            onClick = { onSetFavourite(!isFavourite) },
+            enabled = venue.id !in dayPlan.changingFavourites,
+        )
+    }
+
     val plans = dayPlan.plansForVenue(venue.id)
     val changing = venue.id in dayPlan.changingVenues
     items(plans, key = { "plan-${it.id}" }) { planned ->

@@ -11,6 +11,7 @@ import javax.inject.Singleton
 import uk.makemydaylondon.mmd.BuildConfig
 import uk.makemydaylondon.mmd.data.model.ContactRequest
 import uk.makemydaylondon.mmd.data.model.ContactTopic
+import uk.makemydaylondon.mmd.data.model.FavouriteVenue
 import uk.makemydaylondon.mmd.data.model.Passkey
 import uk.makemydaylondon.mmd.data.model.PasskeyChallenge
 import uk.makemydaylondon.mmd.data.model.PasskeyRegisterRequest
@@ -24,7 +25,7 @@ import uk.makemydaylondon.mmd.data.model.SavedEvent
 import uk.makemydaylondon.mmd.data.network.MmdApi
 import uk.makemydaylondon.mmd.data.network.apiCall
 
-/** The signed-in user's profile, saved events, Day Plan and passkeys. */
+/** The signed-in user's profile, saved events, Day Plan, favourites and passkeys. */
 @Singleton
 class MeRepository @Inject constructor(private val api: MmdApi) {
 
@@ -60,6 +61,12 @@ class MeRepository @Inject constructor(private val api: MmdApi) {
         apiCall { api.planVisit(PlanVisitRequest(venueId, day)) }.data
 
     suspend fun removePlannedVenue(id: Int) = apiCall { api.removePlannedVenue(id) }
+
+    suspend fun favouriteVenues(): List<FavouriteVenue> = apiCall { api.favouriteVenues() }.data
+
+    suspend fun addFavourite(venueId: Int): FavouriteVenue = apiCall { api.addFavourite(venueId) }.data
+
+    suspend fun removeFavourite(venueId: Int) = apiCall { api.removeFavourite(venueId) }
 
     suspend fun passkeys(): List<Passkey> = apiCall { api.passkeys() }.data
 

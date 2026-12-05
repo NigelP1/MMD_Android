@@ -71,6 +71,8 @@ class VenueViewModel @Inject constructor(
 
     fun removePlan(planned: PlannedVenue) = change { dayPlanStore.removePlan(planned) }
 
+    fun setFavourite(favourite: Boolean) = change { dayPlanStore.setFavourite(favourite, venueId) }
+
     fun dismissError() {
         _actionError.value = null
     }

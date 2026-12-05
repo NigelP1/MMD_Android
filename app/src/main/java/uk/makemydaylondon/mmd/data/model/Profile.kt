@@ -78,6 +78,15 @@ data class PlannedEvent(
     val venue: PlannedVenue.VenueSummary? = null,
 )
 
+/** A venue the user has favourited. Unlike the Day Plan there's no day, and favourites don't expire. */
+@Serializable
+data class FavouriteVenue(
+    val venueId: Int,
+    /** When it was favourited (ISO 8601); the list is newest first */
+    val addedAt: String = "",
+    val venue: PlannedVenue.VenueSummary? = null,
+)
+
 /** A venue in the Day Plan, on the day the user plans to visit. */
 @Serializable
 data class PlannedVenue(

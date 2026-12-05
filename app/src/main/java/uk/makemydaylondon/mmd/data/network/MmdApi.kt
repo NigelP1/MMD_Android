@@ -14,6 +14,7 @@ import uk.makemydaylondon.mmd.data.model.ContactRequest
 import uk.makemydaylondon.mmd.data.model.DataEnvelope
 import uk.makemydaylondon.mmd.data.model.DeleteAccountRequest
 import uk.makemydaylondon.mmd.data.model.EmailRequest
+import uk.makemydaylondon.mmd.data.model.FavouriteVenue
 import uk.makemydaylondon.mmd.data.model.GoogleSignInRequest
 import uk.makemydaylondon.mmd.data.model.LoginRequest
 import uk.makemydaylondon.mmd.data.model.LoginResponse
@@ -174,6 +175,18 @@ interface MmdApi {
 
     @DELETE("me/planned-venues/{id}")
     suspend fun removePlannedVenue(@Path("id") id: Int)
+
+    /** Most recently added first */
+    @GET("me/favourite-venues")
+    suspend fun favouriteVenues(): DataEnvelope<List<FavouriteVenue>>
+
+    /** Favourites a venue, or returns it if it's already a favourite */
+    @PUT("me/favourite-venues/{venueId}")
+    suspend fun addFavourite(@Path("venueId") venueId: Int): DataEnvelope<FavouriteVenue>
+
+    /** Fine if it isn't a favourite */
+    @DELETE("me/favourite-venues/{venueId}")
+    suspend fun removeFavourite(@Path("venueId") venueId: Int)
 
     companion object {
         /** Shown in the user's list of signed-in devices */

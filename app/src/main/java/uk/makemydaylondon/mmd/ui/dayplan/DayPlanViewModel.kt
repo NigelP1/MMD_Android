@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import uk.makemydaylondon.mmd.data.model.FavouriteVenue
 import uk.makemydaylondon.mmd.data.model.London
 import uk.makemydaylondon.mmd.data.model.PlannedEvent
 import uk.makemydaylondon.mmd.data.model.PlannedVenue
@@ -60,6 +61,8 @@ class DayPlanViewModel @Inject constructor(
     fun removePlan(planned: PlannedEvent) = change { store.removePlan(planned) }
 
     fun removePlan(planned: PlannedVenue) = change { store.removePlan(planned) }
+
+    fun unfavourite(favourite: FavouriteVenue) = change { store.setFavourite(false, favourite.venueId) }
 
     fun dismissError() {
         _actionError.value = null

@@ -19,6 +19,7 @@ import retrofit2.http.Query
 import uk.makemydaylondon.mmd.data.model.Account
 import uk.makemydaylondon.mmd.data.model.Event
 import uk.makemydaylondon.mmd.data.model.MmdJson
+import uk.makemydaylondon.mmd.data.model.FavouriteVenue
 import uk.makemydaylondon.mmd.data.model.PlannedEvent
 import uk.makemydaylondon.mmd.data.model.PlannedVenue
 import uk.makemydaylondon.mmd.data.model.Profile
@@ -80,6 +81,7 @@ class ApiContractTest {
             "SavedEventResource" to SavedEvent.serializer().descriptor,
             "PlannedVenueResource" to PlannedVenue.serializer().descriptor,
             "PlannedEventResource" to PlannedEvent.serializer().descriptor,
+            "FavouriteVenueResource" to FavouriteVenue.serializer().descriptor,
         ).forEach { (schemaName, descriptor) ->
             val required = schemas.getValue(schemaName).jsonObject["required"]?.jsonArray.orEmpty()
                 .map { it.jsonPrimitive.content }
@@ -112,9 +114,8 @@ class ApiContractTest {
         // Catching up with iOS (December 2026). Each entry goes when its
         // feature is added; all of these should be empty again afterwards.
 
-        /** New endpoints for Favourites and Change Password */
+        /** New endpoint for Change Password */
         val PENDING_ENDPOINTS = setOf(
-            "GET /me/favourite-venues", "PUT /me/favourite-venues/{}", "DELETE /me/favourite-venues/{}",
             "PUT /me/password",
         )
 

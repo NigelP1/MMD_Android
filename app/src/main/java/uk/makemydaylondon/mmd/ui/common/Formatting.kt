@@ -32,9 +32,13 @@ class Formatter(
     private val shortDateFormat = DateTimeFormatter.ofPattern(pattern("dMMM"), locale)
     private val yearDateFormat = DateTimeFormatter.ofPattern(pattern("dMMMy"), locale)
     private val timeFormat = DateTimeFormatter.ofPattern(pattern(if (is24Hour) "Hm" else "hm"), locale)
+    private val longDayFormat by lazy { DateTimeFormatter.ofPattern(pattern("EEEEdMMMM"), locale) }
 
     /** "Sat 7 Nov" (or the local equivalent) */
     fun day(date: LocalDate): String = dayFormat.format(date)
+
+    /** "Saturday 7 November": in full, e.g. for a message that may be read days later */
+    fun longDay(date: LocalDate): String = longDayFormat.format(date)
 
     /** "Sat 7 Nov", or "7 Nov – 30 Nov" for events spanning several days */
     fun dates(event: Event): String {

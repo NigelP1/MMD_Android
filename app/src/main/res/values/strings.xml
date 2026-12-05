@@ -253,4 +253,9 @@
     <string name="action_show_details">Show details</string>
     <string name="action_view_on_instagram">View on Instagram</string>
     <string name="search_from_day">Events from %1$s onwards</string>
+    <string name="day_plan_share_title">My Day Plan</string>
+    <string name="day_plan_share_title_for_day">My Day Plan for %1$s</string>
+    <string name="day_plan_share_footer">Planned with MapMyDay</string>
+    <string name="action_share_day_plan">Share Day Plan</string>
+    <string name="action_share_day">Share %1$s</string>
 </resources>

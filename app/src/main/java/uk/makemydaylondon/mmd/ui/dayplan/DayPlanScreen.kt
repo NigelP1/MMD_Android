@@ -60,6 +60,11 @@ import uk.makemydaylondon.mmd.ui.common.selectableRow
 import uk.makemydaylondon.mmd.ui.common.selectableRowColors
 import uk.makemydaylondon.mmd.ui.common.relativeDay
 import uk.makemydaylondon.mmd.ui.common.userMessage
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.platform.LocalContext
+import java.time.LocalDate
+import uk.makemydaylondon.mmd.ui.common.ExternalLinks
 
 private enum class DayPlanTab { DayPlan, Saved }
 
@@ -79,7 +84,24 @@ fun DayPlanScreen(
     val actionError by viewModel.actionError.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(DayPlanTab.DayPlan) }
 
-    MmdScaffold(stringResource(if (tab == DayPlanTab.DayPlan) R.string.tab_day_plan else R.string.saved_title), onBack = null) { modifier ->
+    val share = rememberDayPlanShare()
+    val context = LocalContext.current
+    val planDays = DayPlanViewModel.group(state.plannedEvents, state.plannedVenues).map { it.day }
+
+    MmdScaffold(
+        stringResource(if (tab == DayPlanTab.DayPlan) R.string.tab_day_plan else R.string.saved_title),
+        onBack = null,
+        actions = {
+            if (signedIn == true && tab == DayPlanTab.DayPlan && planDays.isNotEmpty()) {
+                val title = stringResource(R.string.day_plan_share_title)
+                IconButton(onClick = {
+                    ExternalLinks.share(context, title, share.text(planDays, state.plannedEvents, state.plannedVenues))
+                }) {
+                    Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.action_share_day_plan))
+                }
+            }
+        },
+    ) { modifier ->
         when (signedIn) {
             null -> CenteredProgress(modifier)
             false -> Box(modifier, contentAlignment = Alignment.TopCenter) {
@@ -149,10 +171,7 @@ private fun LazyListScope.content(
         }
         // One section per day: events planned then, and venues to visit
         tab == DayPlanTab.DayPlan -> DayPlanViewModel.group(state.plannedEvents, state.plannedVenues).forEach { group ->
-            item(key = "day-${group.day}") {
-                val formatter = rememberFormatter()
-                SectionHeader(formatter.relativeDay(group.day))
-            }
+            item(key = "day-${group.day}") { DayHeader(group.day, state) }
             items(group.events, key = { "e-${it.id}" }) { planned ->
                 PlannedEventRow(planned, viewModel, onOpenEvent, selection)
             }
@@ -163,6 +182,33 @@ private fun LazyListScope.content(
         else -> items(state.events, key = { "s-${it.eventId}" }) { saved ->
             SavedEventRow(saved, isPlanned = state.isPlanned(saved.eventId), viewModel, onOpenEvent, selection)
         }
+    }
+}
+
+/** The day, with a button to share just that day's plan */
+@Composable
+private fun DayHeader(day: LocalDate, state: DayPlanState) {
+    val formatter = rememberFormatter()
+    val share = rememberDayPlanShare()
+    val context = LocalContext.current
+    Row(verticalAlignment = Alignment.Bottom) {
+        SectionHeader(formatter.relativeDay(day), Modifier.weight(1f))
+        IconButton(onClick = {
+            ExternalLinks.share(context, formatter.longDay(day), share.text(day, state.plannedEvents, state.plannedVenues))
+        }) {
+            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.action_share_day, formatter.longDay(day)))
+        }
+    }
+}
+
+@Composable
+private fun rememberDayPlanShare(): DayPlanShare {
+    val formatter = rememberFormatter()
+    val title = stringResource(R.string.day_plan_share_title)
+    val titleForDay = stringResource(R.string.day_plan_share_title_for_day)
+    val footer = stringResource(R.string.day_plan_share_footer)
+    return remember(formatter, title, titleForDay, footer) {
+        DayPlanShare(formatter, DayPlanShare.Words(title, { day -> titleForDay.format(day) }, footer))
     }
 }
 

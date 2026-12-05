@@ -252,4 +252,9 @@
     <string name="action_show_details">Afficher les détails</string>
     <string name="action_view_on_instagram">Voir sur Instagram</string>
     <string name="search_from_day">Événements à partir du %1$s</string>
+    <string name="day_plan_share_title">Mon programme</string>
+    <string name="day_plan_share_title_for_day">Mon programme pour %1$s</string>
+    <string name="day_plan_share_footer">Planifié avec MapMyDay</string>
+    <string name="action_share_day_plan">Partager le programme</string>
+    <string name="action_share_day">Partager %1$s</string>
 </resources>

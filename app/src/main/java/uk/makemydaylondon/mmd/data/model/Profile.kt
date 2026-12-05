@@ -21,12 +21,10 @@ enum class Interest {
     @SerialName("cinema") Cinema,
     @SerialName("landmarks") Landmarks,
     @SerialName("music") Music,
-    @SerialName("nightlife") Nightlife,
     @SerialName("sport") Sport,
     @SerialName("special_events") SpecialEvents,
     @SerialName("markets") Markets,
-    @SerialName("outdoors") Outdoors,
-    @SerialName("food") Food;
+    @SerialName("outdoors") Outdoors;
 
     val serialName: String get() = serializer().descriptor.getElementName(ordinal)
 }

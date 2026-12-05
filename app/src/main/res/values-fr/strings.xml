@@ -166,16 +166,14 @@
     <string name="emails_ending_soon_help">À 8 h, lorsqu’un événement enregistré est sur le point de se terminer</string>
     <string name="interest_art">Galeries d’art</string>
     <string name="interest_museums">Musées</string>
-    <string name="interest_theatre">Théâtre</string>
+    <string name="interest_theatre">Théâtre et spectacles</string>
     <string name="interest_cinema">Cinéma</string>
     <string name="interest_landmarks">Monuments et histoire</string>
     <string name="interest_music">Concerts et musique live</string>
-    <string name="interest_nightlife">Vie nocturne</string>
-    <string name="interest_sport">Sport</string>
-    <string name="interest_special_events">Événements spéciaux</string>
+    <string name="interest_sport">Activités</string>
+    <string name="interest_special_events">Attraction touristique</string>
     <string name="interest_markets">Marchés</string>
     <string name="interest_outdoors">Parcs, balades et faune sauvage</string>
-    <string name="interest_food">Cuisine et boissons</string>
 
     <!-- Suppression du compte -->
     <string name="delete_account_title">Supprimer le compte</string>

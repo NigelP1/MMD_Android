@@ -167,16 +167,14 @@
     <string name="emails_ending_soon_help">8am, when a saved event is about to finish</string>
     <string name="interest_art">Art galleries</string>
     <string name="interest_museums">Museums</string>
-    <string name="interest_theatre">Theatre</string>
+    <string name="interest_theatre">Theatre and live events</string>
     <string name="interest_cinema">Cinema</string>
     <string name="interest_landmarks">Landmarks and history</string>
     <string name="interest_music">Concerts and live music</string>
-    <string name="interest_nightlife">Nightlife</string>
-    <string name="interest_sport">Sport</string>
-    <string name="interest_special_events">Special events</string>
+    <string name="interest_sport">Activities</string>
+    <string name="interest_special_events">Visitor attraction</string>
     <string name="interest_markets">Markets</string>
     <string name="interest_outdoors">Parks, walks and wildlife</string>
-    <string name="interest_food">Food and drink</string>
 
     <!-- Deleting the account -->
     <string name="delete_account_title">Delete account</string>

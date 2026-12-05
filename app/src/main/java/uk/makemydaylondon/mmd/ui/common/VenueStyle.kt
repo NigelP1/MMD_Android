@@ -37,8 +37,6 @@ import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Forest
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Museum
-import androidx.compose.material.icons.outlined.Nightlife
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.SportsSoccer
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.TheaterComedy
@@ -105,12 +103,10 @@ object VenueStyle {
         Interest.Cinema -> R.string.interest_cinema
         Interest.Landmarks -> R.string.interest_landmarks
         Interest.Music -> R.string.interest_music
-        Interest.Nightlife -> R.string.interest_nightlife
         Interest.Sport -> R.string.interest_sport
         Interest.SpecialEvents -> R.string.interest_special_events
         Interest.Markets -> R.string.interest_markets
         Interest.Outdoors -> R.string.interest_outdoors
-        Interest.Food -> R.string.interest_food
     }
 
     fun icon(interest: Interest): ImageVector = when (interest) {
@@ -120,12 +116,10 @@ object VenueStyle {
         Interest.Cinema -> Icons.Outlined.Movie
         Interest.Landmarks -> Icons.Outlined.AccountBalance
         Interest.Music -> Icons.Outlined.MusicNote
-        Interest.Nightlife -> Icons.Outlined.Nightlife
         Interest.Sport -> Icons.Outlined.SportsSoccer
         Interest.SpecialEvents -> Icons.Outlined.Celebration
         Interest.Markets -> Icons.Outlined.Storefront
         Interest.Outdoors -> Icons.Outlined.Forest
-        Interest.Food -> Icons.Outlined.Restaurant
     }
 }
 

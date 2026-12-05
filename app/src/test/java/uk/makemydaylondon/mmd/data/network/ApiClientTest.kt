@@ -101,7 +101,7 @@ class ApiClientTest {
         assertThat(store.saved?.token).isEqualTo("2|new")
         assertThat(session.awaitToken()).isEqualTo("2|new")
         assertThat(server.takeRequest().body?.utf8()).isEqualTo(
-            """{"email":"ada@example.com","password":"pw","device_name":"Make My Day for Android"}""",
+            """{"email":"ada@example.com","password":"pw","device_name":"MapMyDay for Android"}""",
         )
     }
 

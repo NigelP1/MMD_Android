@@ -37,7 +37,7 @@ import uk.makemydaylondon.mmd.data.model.VenueType
 import uk.makemydaylondon.mmd.data.model.VerifyEmailRequest
 
 /**
- * The Make My Day API (/api/v1), as described by docs/openapi.json in MMD_API.
+ * The MapMyDay API (/api/v1), as described by docs/openapi.json in MMD_API.
  * ApiContractTest checks this interface against that spec.
  *
  * Call through [apiCall] so failures arrive as [ApiException].
@@ -170,6 +170,6 @@ interface MmdApi {
 
     companion object {
         /** Shown in the user's list of signed-in devices */
-        const val DEVICE_NAME = "Make My Day for Android"
+        const val DEVICE_NAME = "MapMyDay for Android"
     }
 }

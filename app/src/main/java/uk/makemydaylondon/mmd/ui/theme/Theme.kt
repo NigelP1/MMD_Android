@@ -7,7 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Built around the Make My Day sky blue (#8CD6F0) and gold (#D7A41B)
+// Built around the MapMyDay sky blue (#8CD6F0) and gold (#D7A41B)
 
 private val Light = lightColorScheme(
     primary = Color(0xFF00677F),

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The MapMyDay logo: the mark on sky blue, with rounded corners. Shown on the map. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:fillColor="@color/mmd_sky"
+        android:pathData="M228,0 L796,0 Q1024,0 1024,228 L1024,796 Q1024,1024 796,1024 L228,1024 Q0,1024 0,796 L0,228 Q0,0 228,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="@string/mapmyday_mark_path" />
+</vector>

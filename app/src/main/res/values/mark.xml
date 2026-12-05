@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The MapMyDay mark on a 1024 grid: the two arrows, then the D with its counter -->
+    <string name="mapmyday_mark_path" translatable="false">M90,198 L297,301 Q312,316 297,331 L90,434 Q68,444 68,420 L68,214 Q68,188 90,198 Z M90,602 L297,705 Q312,720 297,735 L90,838 Q68,848 68,824 L68,618 Q68,592 90,602 Z M384,196 L600,196 C810,196 963,320 963,518 C963,716 810,839 600,839 L384,839 Z M529,316 L529,720 L600,720 C740,720 818,650 818,518 C818,386 740,316 600,316 Z</string>
+</resources>

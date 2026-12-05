@@ -23,7 +23,7 @@
     <string name="day_tomorrow">Demain</string>
 
     <!-- Explorer -->
-    <string name="explore_title">Make My Day</string>
+    <string name="explore_title">MapMyDay</string>
     <string name="nearby_title">Près de %1$s</string>
     <string name="explore_with_events">Avec des événements</string>
     <string name="explore_without_events">Également à proximité</string>
@@ -35,7 +35,7 @@
     <string name="action_open_settings">Ouvrir les paramètres</string>
     <string name="map_search_here">Point de recherche</string>
     <string name="location_denied_title">Position désactivée</string>
-    <string name="location_denied_message">Pour trouver des lieux à proximité, autorisez Make My Day à utiliser votre position dans les paramètres.</string>
+    <string name="location_denied_message">Pour trouver des lieux à proximité, autorisez MapMyDay à utiliser votre position dans les paramètres.</string>
     <string name="location_unavailable_title">Impossible de trouver votre position</string>
     <string name="location_unavailable_message">Veuillez réessayer dans un instant.</string>
     <plurals name="events_and_more">
@@ -104,7 +104,7 @@
     <string name="login_intro">Connectez-vous pour enregistrer des événements, planifier votre journée et recevoir des rappels.</string>
     <string name="action_continue_with_google">Continuer avec Google</string>
     <string name="action_log_in_with_passkey">Se connecter avec une clé d’accès</string>
-    <string name="passkey_none">Aucune clé d’accès Make My Day sur cet appareil. Connectez-vous autrement, puis ajoutez-en une dans Compte › Clés d’accès.</string>
+    <string name="passkey_none">Aucune clé d’accès MapMyDay sur cet appareil. Connectez-vous autrement, puis ajoutez-en une dans Compte › Clés d’accès.</string>
     <string name="passkey_failed">Les clés d’accès ne fonctionnent pas pour le moment. Réessayez plus tard.</string>
     <string name="passkey_already_added">Cet appareil a déjà une clé d’accès pour votre compte.</string>
     <string name="passkey_no_provider">Cet appareil ne peut pas encore enregistrer de clé d’accès. Définissez un verrouillage de l’écran (code, schéma ou mot de passe) et activez le Gestionnaire de mots de passe de Google ou un autre gestionnaire dans les Paramètres.</string>
@@ -193,12 +193,12 @@
     <!-- Infos -->
     <string name="info_title">Infos</string>
     <string name="info_news">Actualités</string>
-    <string name="info_about">À propos de Make My Day</string>
+    <string name="info_about">À propos de MapMyDay</string>
     <string name="info_privacy">Confidentialité</string>
     <string name="info_disclaimer">Avertissement</string>
     <string name="info_credits">Crédits</string>
     <string name="info_show_welcome">Afficher les conseils de bienvenue</string>
-    <string name="info_version">Make My Day %1$s</string>
+    <string name="info_version">MapMyDay %1$s</string>
 
     <!-- Contact -->
     <string name="contact_menu">Contact et suggestions</string>
@@ -220,7 +220,7 @@
     <string name="prompt_problem">Que s’est-il passé et à quoi vous attendiez-vous ?</string>
 
     <!-- Bienvenue -->
-    <string name="welcome1_title">Bienvenue dans Make My Day</string>
+    <string name="welcome1_title">Bienvenue dans MapMyDay</string>
     <string name="welcome1_intro">Découvrez des lieux intéressants et insolites à visiter à Londres, ainsi que les événements qui s’y déroulent.</string>
     <string name="welcome1_tip1">La carte affiche les lieux à proximité. Les épingles colorées signalent des événements le jour consulté ; les épingles grises n’en ont pas.</string>
     <string name="welcome1_tip2">Choisissez une date en haut de la liste pour voir les événements à venir.</string>

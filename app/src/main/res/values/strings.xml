@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Make My Day</string>
+    <string name="app_name" translatable="false">MapMyDay</string>
 
     <!-- Tabs -->
     <string name="tab_explore">Explore</string>
@@ -25,7 +25,7 @@
     <string name="day_tomorrow">Tomorrow</string>
 
     <!-- Explore -->
-    <string name="explore_title">Make My Day</string>
+    <string name="explore_title">MapMyDay</string>
     <string name="nearby_title">Near %1$s</string>
     <string name="explore_with_events">With events</string>
     <string name="explore_without_events">Also nearby</string>
@@ -37,7 +37,7 @@
     <string name="action_open_settings">Open Settings</string>
     <string name="map_search_here">Search here</string>
     <string name="location_denied_title">Location is turned off</string>
-    <string name="location_denied_message">To find venues near you, allow Make My Day to use your location in Settings.</string>
+    <string name="location_denied_message">To find venues near you, allow MapMyDay to use your location in Settings.</string>
     <string name="location_unavailable_title">Couldn\'t find your location</string>
     <string name="location_unavailable_message">Please try again in a moment.</string>
     <plurals name="events_and_more">
@@ -105,7 +105,7 @@
     <string name="login_intro">Log in to save events, plan your day and get reminders.</string>
     <string name="action_continue_with_google">Continue with Google</string>
     <string name="action_log_in_with_passkey">Log in with a passkey</string>
-    <string name="passkey_none">There\'s no Make My Day passkey on this device. Log in another way, then add one in Account › Passkeys.</string>
+    <string name="passkey_none">There\'s no MapMyDay passkey on this device. Log in another way, then add one in Account › Passkeys.</string>
     <string name="passkey_failed">Passkeys aren\'t working right now. Please try again later.</string>
     <string name="passkey_already_added">This device already has a passkey for your account.</string>
     <string name="passkey_no_provider">This device can\'t save a passkey yet. Set a screen lock (PIN, pattern or password) and turn on Google Password Manager or another password manager in Settings.</string>
@@ -194,12 +194,12 @@
     <!-- Info -->
     <string name="info_title">Info</string>
     <string name="info_news">News</string>
-    <string name="info_about">About Make My Day</string>
+    <string name="info_about">About MapMyDay</string>
     <string name="info_privacy">Privacy</string>
     <string name="info_disclaimer">Disclaimer</string>
     <string name="info_credits">Credits</string>
     <string name="info_show_welcome">Show welcome tips</string>
-    <string name="info_version">Make My Day %1$s</string>
+    <string name="info_version">MapMyDay %1$s</string>
 
     <!-- Contact -->
     <string name="contact_menu">Contact and suggestions</string>
@@ -221,7 +221,7 @@
     <string name="prompt_problem">What happened, and what did you expect?</string>
 
     <!-- Welcome -->
-    <string name="welcome1_title">Welcome to Make My Day</string>
+    <string name="welcome1_title">Welcome to MapMyDay</string>
     <string name="welcome1_intro">Find interesting and unusual places to visit in London, and what\'s on there.</string>
     <string name="welcome1_tip1">The map shows venues nearby. Coloured pins have events on the day you\'re looking at; grey pins don\'t.</string>
     <string name="welcome1_tip2">Pick a date at the top of the list to see what\'s on in the future.</string>

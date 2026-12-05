@@ -1,6 +1,12 @@
 package uk.makemydaylondon.mmd.ui.explore
 
 import androidx.compose.foundation.border
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -184,6 +190,9 @@ fun VenueMap(
                 }
             }
         }
+        // The banner's height, so the logo can sit below it
+        var bannerHeight by remember { mutableStateOf(0.dp) }
+        val density = LocalDensity.current
         walk?.let { route ->
             WalkingRouteBanner(
                 route = route,
@@ -191,9 +200,21 @@ fun VenueMap(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = contentPadding.calculateTopPadding() + 8.dp, start = 12.dp, end = 12.dp)
-                    .widthIn(max = 480.dp),
+                    .widthIn(max = 480.dp)
+                    .onSizeChanged { bannerHeight = with(density) { it.height.toDp() + 8.dp } },
             )
         }
+        // The app's logo, so the map isn't mistaken for Google Maps; faded so
+        // it doesn't compete with the pins. Decorative, and taps pass through.
+        Image(
+            painterResource(R.drawable.mapmyday_logo),
+            contentDescription = null,
+            alpha = 0.65f,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = contentPadding.calculateTopPadding() + 8.dp + (if (walk != null) bannerHeight else 0.dp), end = 10.dp)
+                .size(36.dp),
+        )
     }
 }
 

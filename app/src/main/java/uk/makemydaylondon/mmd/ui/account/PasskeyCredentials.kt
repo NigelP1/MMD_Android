@@ -27,7 +27,7 @@ sealed interface PasskeyResult {
     data class Success(val json: String) : PasskeyResult
     /** The person closed the sheet */
     data object Cancelled : PasskeyResult
-    /** Logging in: no passkey for Make My Day on this device */
+    /** Logging in: no passkey for MapMyDay on this device */
     data object NoPasskey : PasskeyResult
     /** Adding: this device's password manager already has one for this account */
     data object AlreadyAdded : PasskeyResult

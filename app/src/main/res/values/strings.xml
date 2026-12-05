@@ -218,20 +218,25 @@
 
     <!-- Welcome -->
     <string name="welcome1_title">Welcome to MapMyDay</string>
-    <string name="welcome1_intro">Find interesting and unusual places to visit in London, and what\'s on there.</string>
+    <string name="welcome1_intro">Find interesting and unusual places to visit in London, and never miss an event again.</string>
     <string name="welcome1_tip1">The map shows venues nearby. Coloured pins have events on the day you\'re looking at; grey pins don\'t.</string>
     <string name="welcome1_tip2">Pick a date at the top of the list to see what\'s on in the future.</string>
-    <string name="welcome1_tip3">Save events, plan your day and get a reminder before they end.</string>
+    <string name="welcome1_tip3">Save events, plan your day and request reminders before they end.</string>
     <string name="welcome2_title">Find what\'s on</string>
     <string name="welcome2_intro">Look around wherever you are, or wherever you\'re going.</string>
     <string name="welcome2_tip1">Near me shows venues and events around you.</string>
     <string name="welcome2_tip2">Tap anywhere on the map to see what\'s around that spot.</string>
-    <string name="welcome2_tip3">Search for a venue or station, or search events by keyword.</string>
+    <string name="welcome2_tip3">Search by venue or station, or search events by keyword.</string>
     <string name="welcome3_title">Plan your day</string>
-    <string name="welcome3_intro">Open an event to make the most of it.</string>
-    <string name="welcome3_tip1">Save it or add it to My Day. Log in with Google, a passkey or your email.</string>
+    <string name="welcome3_intro">Open an event or venue to make the most of it.</string>
+    <string name="welcome3_tip1">Create an account to save events, add them to a Day Plan or favourite a venue.</string>
     <string name="welcome3_tip2">Add it to your calendar, or share it with friends.</string>
-    <string name="welcome3_tip3">Get walking directions to the venue. Best when you\'re nearby.</string>
+    <string name="welcome3_tip3">Get walking directions on the map. Best when you\'re nearby.</string>
+    <string name="welcome4_title">Set up your account</string>
+    <string name="welcome4_intro">Build your profile to tailor the app to your interests.</string>
+    <string name="welcome4_tip1">Set up your interest profile.</string>
+    <string name="welcome4_tip2">Decide whether to see all venues or just your profile.</string>
+    <string name="welcome4_tip3">Set your email reminder preferences.</string>
     <string name="action_start_exploring">Start exploring</string>
 
     <!-- Errors -->

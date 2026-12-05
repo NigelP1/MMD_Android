@@ -19,10 +19,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.EditCalendar
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.TouchApp
@@ -72,6 +75,14 @@ private val pages = listOf(
             Tip(Icons.Outlined.WbSunny, R.string.welcome3_tip1),
             Tip(Icons.Outlined.EditCalendar, R.string.welcome3_tip2),
             Tip(Icons.AutoMirrored.Filled.DirectionsWalk, R.string.welcome3_tip3),
+        ),
+    ),
+    Page(
+        R.string.welcome4_title, R.string.welcome4_intro,
+        listOf(
+            Tip(Icons.Outlined.AccountCircle, R.string.welcome4_tip1),
+            Tip(Icons.Outlined.FilterList, R.string.welcome4_tip2),
+            Tip(Icons.Outlined.Email, R.string.welcome4_tip3),
         ),
     ),
 )

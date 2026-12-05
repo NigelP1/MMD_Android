@@ -100,7 +100,7 @@ fun EventRow(
                 Text(formatter.summary(event))
                 venueName?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 if (showsDetails) {
-                    event.cost?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
+                    event.cost?.let { Text(formatCost(it), style = MaterialTheme.typography.labelMedium) }
                     event.description?.let {
                         Text(it, color = MaterialTheme.colorScheme.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }

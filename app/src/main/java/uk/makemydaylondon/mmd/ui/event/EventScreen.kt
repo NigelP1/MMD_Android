@@ -44,6 +44,7 @@ import uk.makemydaylondon.mmd.ui.common.CenteredProgress
 import uk.makemydaylondon.mmd.ui.common.DetailRow
 import uk.makemydaylondon.mmd.ui.common.ErrorMessage
 import uk.makemydaylondon.mmd.ui.common.ExternalLinks
+import uk.makemydaylondon.mmd.ui.common.formatCost
 import uk.makemydaylondon.mmd.ui.common.Footnote
 import uk.makemydaylondon.mmd.ui.common.LoadState
 import uk.makemydaylondon.mmd.ui.common.MmdScaffold
@@ -115,7 +116,7 @@ private fun EventDetailsContent(
         HeaderLine(VenueStyle.icon(venue.type), venue.name)
         HeaderLine(Icons.Filled.CalendarMonth, formatter.dates(event))
         formatter.times(event)?.let { HeaderLine(Icons.Filled.Schedule, it) }
-        event.cost?.takeIf { it.isNotBlank() }?.let { HeaderLine(Icons.Filled.CurrencyPound, it) }
+        event.cost?.takeIf { it.isNotBlank() }?.let { HeaderLine(Icons.Filled.CurrencyPound, formatCost(it)) }
     }
 
     // Save and My Day

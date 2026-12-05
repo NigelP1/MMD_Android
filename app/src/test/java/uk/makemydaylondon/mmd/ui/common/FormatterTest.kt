@@ -57,4 +57,12 @@ class FormatterTest {
         assertThat(formatter(Locale.FRANCE).distance(1250)).isEqualTo("1,3 km")
         assertThat(formatter(Locale.FRANCE).distance(2)).isEqualTo("10 m")
     }
+
+    @Test
+    fun missingPriceSaysToCheckTheWebsite() {
+        assertThat(formatCost("Check website")).isEqualTo("£check website")
+        assertThat(formatCost(" check website ")).isEqualTo("£check website")
+        assertThat(formatCost("£12.50")).isEqualTo("£12.50")
+        assertThat(formatCost("Free")).isEqualTo("Free")
+    }
 }

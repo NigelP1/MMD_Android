@@ -99,3 +99,10 @@ fun Formatter.relativeDay(date: LocalDate): String = when (date) {
     today.plusDays(1) -> stringResource(R.string.day_tomorrow)
     else -> day(date)
 }
+
+/**
+ * An event's price as listed. The crawler writes "Check website" when the
+ * venue gives no price; a £ in front shows it's about the cost.
+ */
+fun formatCost(cost: String): String =
+    if (cost.trim().equals("Check website", ignoreCase = true)) "£check website" else cost

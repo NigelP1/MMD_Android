@@ -98,13 +98,16 @@ class ModelDecodingTest {
         val json = MmdJson.encodeToString(Profile.serializer(), profile)
         assertThat(json).contains(""""interests":["art","special_events"]""")
         assertThat(json).contains(""""email_ending_reminders":true""")
+        // Day Plan reminders are on unless the server says otherwise
+        assertThat(profile.emailDayPlanReminders).isTrue()
+        assertThat(json).contains(""""email_day_plan_reminders":true""")
     }
 
     @Test
     fun profileSendsSettingsSwitchedBackToTheirDefaults() {
         val json = MmdJson.encodeToString(Profile.serializer(), Profile())
         assertThat(json).isEqualTo(
-            """{"interests":[],"only_my_interests":false,"email_new_events":false,"email_ending_reminders":false}""",
+            """{"interests":[],"only_my_interests":false,"email_new_events":false,"email_ending_reminders":false,"email_day_plan_reminders":true}""",
         )
     }
 

@@ -17,6 +17,10 @@ import uk.makemydaylondon.mmd.data.network.ApiException
 import uk.makemydaylondon.mmd.data.repository.MeRepository
 import uk.makemydaylondon.mmd.di.ApplicationScope
 import uk.makemydaylondon.mmd.ui.common.LoadState
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import uk.makemydaylondon.mmd.data.repository.DayPlanStore
 
 /**
  * Interests and email preferences. Changes save shortly after the last one,
@@ -25,12 +29,18 @@ import uk.makemydaylondon.mmd.ui.common.LoadState
 @HiltViewModel
 class InterestsViewModel @Inject constructor(
     private val me: MeRepository,
+    dayPlan: DayPlanStore,
     @ApplicationScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
     /** What's on screen */
     private val _state = MutableStateFlow<LoadState<Profile>>(LoadState.Loading)
     val state: StateFlow<LoadState<Profile>> = _state.asStateFlow()
+
+    /** The new-events email only covers favourite venues, so without any it'd be empty */
+    val hasFavourites: StateFlow<Boolean> = dayPlan.state
+        .map { it.favourites.isNotEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     private val _saveError = MutableStateFlow<ApiException?>(null)
     val saveError: StateFlow<ApiException?> = _saveError.asStateFlow()
@@ -65,6 +75,8 @@ class InterestsViewModel @Inject constructor(
     fun setEmailNewEvents(on: Boolean) = edit { it.copy(emailNewEvents = on) }
 
     fun setEmailEndingReminders(on: Boolean) = edit { it.copy(emailEndingReminders = on) }
+
+    fun setEmailDayPlanReminders(on: Boolean) = edit { it.copy(emailDayPlanReminders = on) }
 
     private fun edit(change: (Profile) -> Profile) {
         val current = (_state.value as? LoadState.Loaded)?.value ?: return

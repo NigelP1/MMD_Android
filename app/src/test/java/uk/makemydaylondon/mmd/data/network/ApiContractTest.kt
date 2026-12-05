@@ -57,7 +57,7 @@ class ApiContractTest {
     @Test
     fun everyEndpointIsAvailableToTheApp() {
         assertWithMessage("Endpoints in openapi.json that MmdApi doesn't have yet")
-            .that(specOperations.keys - appOperations.keys - NOT_USED_ON_ANDROID - PENDING_ENDPOINTS).isEmpty()
+            .that(specOperations.keys - appOperations.keys - NOT_USED_ON_ANDROID).isEmpty()
     }
 
     @Test
@@ -85,8 +85,7 @@ class ApiContractTest {
         ).forEach { (schemaName, descriptor) ->
             val required = schemas.getValue(schemaName).jsonObject["required"]?.jsonArray.orEmpty()
                 .map { it.jsonPrimitive.content }
-            assertWithMessage("Fields of $schemaName").that(wireNames(descriptor))
-                .containsAtLeastElementsIn(required - PENDING_FIELDS.getOrDefault(schemaName, emptySet()))
+            assertWithMessage("Fields of $schemaName").that(wireNames(descriptor)).containsAtLeastElementsIn(required)
         }
     }
 
@@ -111,15 +110,6 @@ class ApiContractTest {
         /** Sign in with Apple is iOS-only */
         val NOT_USED_ON_ANDROID = setOf("POST /auth/apple")
 
-        // Catching up with iOS (December 2026). Each entry goes when its
-        // feature is added; all of these should be empty again afterwards.
-
-        val PENDING_ENDPOINTS = emptySet<String>()
-
-        /** Fields the app doesn't read yet */
-        val PENDING_FIELDS = mapOf(
-            "ProfileResource" to setOf("email_day_plan_reminders"),
-        )
 
         fun normalise(path: String) = "/" + path.trim('/').replace(Regex("\\{[^}]+\\}"), "{}")
     }

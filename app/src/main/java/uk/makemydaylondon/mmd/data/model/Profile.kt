@@ -46,6 +46,8 @@ data class Profile(
     @EncodeDefault val onlyMyInterests: Boolean = false,
     @EncodeDefault val emailNewEvents: Boolean = false,
     @EncodeDefault val emailEndingReminders: Boolean = false,
+    /** 18:00 the evening before a Day Plan day. On unless turned off (and if the server doesn't say) */
+    @EncodeDefault val emailDayPlanReminders: Boolean = true,
 )
 
 /** Drops interests this version of the app doesn't know about, instead of failing. */

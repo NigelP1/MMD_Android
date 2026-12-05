@@ -161,9 +161,12 @@
     <string name="interests_only_mine_none">Choose some interests first.</string>
     <string name="emails_header">Emails</string>
     <string name="emails_new_events">New events</string>
-    <string name="emails_new_events_help">Mondays, events matching your interests</string>
+    <string name="emails_new_events_help">Mondays, new events at your favourite venues</string>
     <string name="emails_ending_soon">Ending soon</string>
     <string name="emails_ending_soon_help">8am, when a saved event is about to finish</string>
+    <string name="emails_day_plan_reminders">Day Plan reminders</string>
+    <string name="emails_day_plan_reminders_help">6pm the evening before, with tomorrow\'s plan</string>
+    <string name="emails_new_events_no_favourites">Favourite a venue to get its new events.</string>
     <string name="interest_art">Art galleries</string>
     <string name="interest_museums">Museums</string>
     <string name="interest_theatre">Theatre and live events</string>

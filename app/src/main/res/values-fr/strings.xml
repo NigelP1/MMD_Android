@@ -160,9 +160,12 @@
     <string name="interests_only_mine_none">Choisissez d’abord des centres d’intérêt.</string>
     <string name="emails_header">E-mails</string>
     <string name="emails_new_events">Nouveaux événements</string>
-    <string name="emails_new_events_help">Le lundi, des événements correspondant à vos centres d’intérêt</string>
+    <string name="emails_new_events_help">Le lundi, les nouveaux événements dans vos lieux favoris</string>
     <string name="emails_ending_soon">Bientôt terminés</string>
     <string name="emails_ending_soon_help">À 8 h, lorsqu’un événement enregistré est sur le point de se terminer</string>
+    <string name="emails_day_plan_reminders">Rappels du programme</string>
+    <string name="emails_day_plan_reminders_help">À 18 h la veille, avec le programme du lendemain</string>
+    <string name="emails_new_events_no_favourites">Ajoutez un lieu à vos favoris pour recevoir ses nouveaux événements.</string>
     <string name="interest_art">Galeries d’art</string>
     <string name="interest_museums">Musées</string>
     <string name="interest_theatre">Théâtre et spectacles</string>

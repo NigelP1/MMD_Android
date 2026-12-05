@@ -39,6 +39,7 @@ import uk.makemydaylondon.mmd.ui.common.VenueStyle
 fun InterestsScreen(onBack: () -> Unit, viewModel: InterestsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val saveError by viewModel.saveError.collectAsStateWithLifecycle()
+    val hasFavourites by viewModel.hasFavourites.collectAsStateWithLifecycle()
 
     MmdScaffold(stringResource(R.string.interests_title), onBack = onBack) { modifier ->
         when (val s = state) {
@@ -86,6 +87,16 @@ fun InterestsScreen(onBack: () -> Unit, viewModel: InterestsViewModel = hiltView
                             checked = profile.emailEndingReminders,
                             onCheckedChange = viewModel::setEmailEndingReminders,
                         )
+                        SwitchRow(
+                            title = stringResource(R.string.emails_day_plan_reminders),
+                            subtitle = stringResource(R.string.emails_day_plan_reminders_help),
+                            checked = profile.emailDayPlanReminders,
+                            onCheckedChange = viewModel::setEmailDayPlanReminders,
+                        )
+                        // The new-events email only covers favourites, so it'd be empty
+                        if (profile.emailNewEvents && !hasFavourites) {
+                            Footnote(stringResource(R.string.emails_new_events_no_favourites))
+                        }
                     }
                     item { GeneralError(saveError, shownFields = emptyList(), modifier = Modifier.padding(16.dp)) }
                 }

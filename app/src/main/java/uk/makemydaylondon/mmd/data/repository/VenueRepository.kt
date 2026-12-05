@@ -41,8 +41,8 @@ class VenueRepository @Inject constructor(private val api: MmdApi) {
     suspend fun venue(id: Int, date: LocalDate? = null): Venue =
         remembering({ listOf(it) }) { apiCall { api.venue(id, date?.toString()) }.data }
 
-    suspend fun searchEvents(text: String): List<Venue> =
-        remembering({ it }) { apiCall { api.searchEvents(text.trim()) }.data }
+    suspend fun searchEvents(text: String, from: LocalDate? = null): List<Venue> =
+        remembering({ it }) { apiCall { api.searchEvents(text.trim(), from?.toString()) }.data }
 
     /**
      * An event seen in any recent response. A venue's details list upcoming

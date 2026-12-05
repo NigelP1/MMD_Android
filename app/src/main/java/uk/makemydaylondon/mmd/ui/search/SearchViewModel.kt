@@ -3,6 +3,7 @@ package uk.makemydaylondon.mmd.ui.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -15,6 +16,7 @@ import uk.makemydaylondon.mmd.data.model.SearchSuggestions
 import uk.makemydaylondon.mmd.data.model.Venue
 import uk.makemydaylondon.mmd.data.network.ApiException
 import uk.makemydaylondon.mmd.data.repository.VenueRepository
+import uk.makemydaylondon.mmd.data.settings.MapDay
 import uk.makemydaylondon.mmd.ui.common.LoadState
 
 data class SearchState(
@@ -23,6 +25,8 @@ data class SearchState(
     /** Event results; null until a search is submitted */
     val results: LoadState<List<Venue>>? = null,
     val submittedQuery: String? = null,
+    /** The day the results start from: the day chosen on the map */
+    val submittedFrom: LocalDate? = null,
 ) {
     val query: String get() = text.trim()
     val isQueryLongEnough: Boolean get() = query.length >= SearchViewModel.MIN_LENGTH
@@ -30,7 +34,10 @@ data class SearchState(
 
 /** The search box: venue and station suggestions while typing, event results on Search. */
 @HiltViewModel
-class SearchViewModel @Inject constructor(private val venues: VenueRepository) : ViewModel() {
+class SearchViewModel @Inject constructor(
+    private val venues: VenueRepository,
+    private val mapDay: MapDay,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchState())
     val state: StateFlow<SearchState> = _state.asStateFlow()
@@ -46,6 +53,7 @@ class SearchViewModel @Inject constructor(private val venues: VenueRepository) :
                 text = text,
                 results = if (editedAway) null else s.results,
                 submittedQuery = if (editedAway) null else s.submittedQuery,
+                submittedFrom = if (editedAway) null else s.submittedFrom,
             )
         }
         if (_state.value.results == null) searchJob?.cancel()
@@ -71,16 +79,17 @@ class SearchViewModel @Inject constructor(private val venues: VenueRepository) :
         }
     }
 
-    /** Searches upcoming events for the current text */
+    /** Searches events running on or after the day chosen on the map, for the current text */
     fun search() {
         val query = _state.value.query
         if (query.length < MIN_LENGTH) return
+        val from = mapDay.day.value
         suggestionsJob?.cancel()
         searchJob?.cancel()
-        _state.update { it.copy(submittedQuery = query, results = LoadState.Loading) }
+        _state.update { it.copy(submittedQuery = query, submittedFrom = from, results = LoadState.Loading) }
         searchJob = viewModelScope.launch {
             val result = try {
-                LoadState.Loaded(venues.searchEvents(query))
+                LoadState.Loaded(venues.searchEvents(query, from))
             } catch (e: ApiException) {
                 LoadState.Failed(e)
             }

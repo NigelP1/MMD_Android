@@ -249,4 +249,5 @@
     <string name="action_show_map">Afficher la carte</string>
     <string name="action_show_details">Afficher les détails</string>
     <string name="action_view_on_instagram">Voir sur Instagram</string>
+    <string name="search_from_day">Événements à partir du %1$s</string>
 </resources>

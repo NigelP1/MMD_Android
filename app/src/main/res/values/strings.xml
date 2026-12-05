@@ -250,4 +250,5 @@
     <string name="action_show_map">Show map</string>
     <string name="action_show_details">Show details</string>
     <string name="action_view_on_instagram">View on Instagram</string>
+    <string name="search_from_day">Events from %1$s onwards</string>
 </resources>

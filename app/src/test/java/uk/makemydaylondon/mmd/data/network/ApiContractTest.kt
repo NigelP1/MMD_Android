@@ -49,13 +49,13 @@ class ApiContractTest {
     @Test
     fun everyAppCallExistsInTheSpec() {
         assertWithMessage("MmdApi calls missing from openapi.json")
-            .that(appOperations.keys - specOperations.keys).isEmpty()
+            .that(appOperations.keys - specOperations.keys - PENDING_REMOVAL).isEmpty()
     }
 
     @Test
     fun everyEndpointIsAvailableToTheApp() {
         assertWithMessage("Endpoints in openapi.json that MmdApi doesn't have yet")
-            .that(specOperations.keys - appOperations.keys - NOT_USED_ON_ANDROID).isEmpty()
+            .that(specOperations.keys - appOperations.keys - NOT_USED_ON_ANDROID - PENDING_ENDPOINTS).isEmpty()
     }
 
     @Test
@@ -63,7 +63,8 @@ class ApiContractTest {
         appOperations.forEach { (operation, method) ->
             val specParams = specOperations[operation]?.get("parameters")?.jsonArray.orEmpty()
                 .map { it.jsonObject.getValue("name").jsonPrimitive.content }
-            val appParams = method.parameterAnnotations.flatMap { it.filterIsInstance<Query>() }.map { it.value }
+            val appParams = method.parameterAnnotations.flatMap { it.filterIsInstance<Query>() }.map { it.value } -
+                PENDING_REMOVAL_PARAMS.getOrDefault(operation, emptySet())
             assertWithMessage("Query parameters of $operation").that(specParams).containsAtLeastElementsIn(appParams)
         }
     }
@@ -81,7 +82,8 @@ class ApiContractTest {
         ).forEach { (schemaName, descriptor) ->
             val required = schemas.getValue(schemaName).jsonObject["required"]?.jsonArray.orEmpty()
                 .map { it.jsonPrimitive.content }
-            assertWithMessage("Fields of $schemaName").that(wireNames(descriptor)).containsAtLeastElementsIn(required)
+            assertWithMessage("Fields of $schemaName").that(wireNames(descriptor))
+                .containsAtLeastElementsIn(required - PENDING_FIELDS.getOrDefault(schemaName, emptySet()))
         }
     }
 
@@ -105,6 +107,26 @@ class ApiContractTest {
 
         /** Sign in with Apple is iOS-only */
         val NOT_USED_ON_ANDROID = setOf("POST /auth/apple")
+
+        // Catching up with iOS (December 2026). Each entry goes when its
+        // feature is added; all of these should be empty again afterwards.
+
+        /** New endpoints for Favourites, the Day Plan and Change Password */
+        val PENDING_ENDPOINTS = setOf(
+            "GET /me/favourite-venues", "PUT /me/favourite-venues/{}", "DELETE /me/favourite-venues/{}",
+            "PUT /me/password",
+            "GET /me/planned-events", "POST /me/planned-events", "DELETE /me/planned-events/{}",
+        )
+
+        /** The old My Day calls, replaced by the Day Plan's planned events */
+        val PENDING_REMOVAL = setOf("PUT /me/saved-events/{}/my-day", "DELETE /me/saved-events/{}/my-day")
+        val PENDING_REMOVAL_PARAMS = mapOf("GET /me/saved-events" to setOf("my_day"))
+
+        /** Fields the app doesn't read yet */
+        val PENDING_FIELDS = mapOf(
+            "UserResource" to setOf("has_password"),
+            "ProfileResource" to setOf("email_day_plan_reminders"),
+        )
 
         fun normalise(path: String) = "/" + path.trim('/').replace(Regex("\\{[^}]+\\}"), "{}")
     }

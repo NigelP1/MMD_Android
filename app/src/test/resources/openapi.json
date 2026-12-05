@@ -1,9 +1,9 @@
 {
     "openapi": "3.1.2",
     "info": {
-        "title": "Make My Day API",
+        "title": "MapMyDay API",
         "version": "1.0.0",
-        "description": "API for the Make My Day iOS and Android apps. Send `Accept: application/json`; authenticated endpoints need `Authorization: Bearer <token>` from login or verify-email."
+        "description": "API for the MapMyDay iOS and Android apps. Send `Accept: application/json`; authenticated endpoints need `Authorization: Bearer <token>` from login or verify-email."
     },
     "servers": [
         {
@@ -694,6 +694,103 @@
                 "security": []
             }
         },
+        "/me/favourite-venues": {
+            "get": {
+                "operationId": "favouriteVenue.index",
+                "summary": "Most recently favourited first. Venues that have since been removed\nare left out",
+                "tags": [
+                    "FavouriteVenue"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `FavouriteVenueResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/FavouriteVenueResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/me/favourite-venues/{venueId}": {
+            "put": {
+                "operationId": "favouriteVenue.store",
+                "summary": "Favourites a venue. Favouriting it again returns the existing one",
+                "tags": [
+                    "FavouriteVenue"
+                ],
+                "parameters": [
+                    {
+                        "name": "venueId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "favouriteVenue.destroy",
+                "summary": "Removes a favourite. Removing one that isn't there is fine, so the\napp can retry safely",
+                "tags": [
+                    "FavouriteVenue"
+                ],
+                "parameters": [
+                    {
+                        "name": "venueId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/auth/google": {
             "post": {
                 "operationId": "v1.googleSignIn",
@@ -884,6 +981,65 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/me/password": {
+            "put": {
+                "operationId": "me.changePassword",
+                "summary": "Change the password, confirmed with the current one. Logs out every\nother device (that's usually why people change it); this one stays\nlogged in",
+                "tags": [
+                    "Me"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "current_password": {
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "maxLength": 72
+                                    }
+                                },
+                                "required": [
+                                    "current_password",
+                                    "password"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Your password has been changed. Other devices have been logged out."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -1243,6 +1399,118 @@
                 }
             }
         },
+        "/me/planned-events": {
+            "get": {
+                "operationId": "plannedEvent.index",
+                "summary": "Plans from today onwards, soonest day first, then by start time.\nEvents that have since been removed are left out",
+                "tags": [
+                    "PlannedEvent"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `PlannedEventResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PlannedEventResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "plannedEvent.store",
+                "summary": "Adds an event to the Day Plan on a day it's on, from today to a year\nahead. Saves the event too. Adding it on the same day again returns\nthe existing plan",
+                "tags": [
+                    "PlannedEvent"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "event_id": {
+                                        "type": "integer"
+                                    },
+                                    "day": {
+                                        "type": "string",
+                                        "format": "date"
+                                    }
+                                },
+                                "required": [
+                                    "event_id",
+                                    "day"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/me/planned-events/{id}": {
+            "delete": {
+                "operationId": "plannedEvent.destroy",
+                "tags": [
+                    "PlannedEvent"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/me/planned-venues": {
             "get": {
                 "operationId": "plannedVenue.index",
@@ -1279,7 +1547,7 @@
             },
             "post": {
                 "operationId": "plannedVenue.store",
-                "summary": "Adds a venue to My Day on a day from today to a year ahead. Adding the\nsame venue on the same day again returns the existing plan",
+                "summary": "Adds a venue to the Day Plan on a day from today to a year ahead. Adding the\nsame venue on the same day again returns the existing plan",
                 "tags": [
                     "PlannedVenue"
                 ],
@@ -1399,7 +1667,7 @@
                                         "items": {
                                             "$ref": "#/components/schemas/Interest"
                                         },
-                                        "maxItems": 12,
+                                        "maxItems": 10,
                                         "uniqueItems": true
                                     },
                                     "only_my_interests": {
@@ -1409,6 +1677,9 @@
                                         "type": "boolean"
                                     },
                                     "email_ending_reminders": {
+                                        "type": "boolean"
+                                    },
+                                    "email_day_plan_reminders": {
                                         "type": "boolean"
                                     }
                                 }
@@ -1447,21 +1718,11 @@
         "/me/saved-events": {
             "get": {
                 "operationId": "savedEvent.index",
-                "summary": "Saved events that haven't finished, soonest first. ?my_day=1 for only\nevents in My Day; ?include_past=1 to include finished ones. Events the\ncrawler has since removed are left out",
+                "summary": "Saved events that haven't finished, soonest first. ?include_past=1 to\ninclude finished ones. Events the\ncrawler has since removed are left out",
                 "tags": [
                     "SavedEvent"
                 ],
                 "parameters": [
-                    {
-                        "name": "my_day",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "boolean",
-                                "null"
-                            ]
-                        }
-                    },
                     {
                         "name": "include_past",
                         "in": "query",
@@ -1517,9 +1778,6 @@
                                 "properties": {
                                     "event_id": {
                                         "type": "integer"
-                                    },
-                                    "in_my_day": {
-                                        "type": "boolean"
                                     }
                                 },
                                 "required": [
@@ -1552,6 +1810,7 @@
         "/me/saved-events/{eventId}": {
             "delete": {
                 "operationId": "savedEvent.destroy",
+                "summary": "Removes a saved event, and takes it out of the Day Plan",
                 "tags": [
                     "SavedEvent"
                 ],
@@ -1575,90 +1834,10 @@
                 }
             }
         },
-        "/me/saved-events/{eventId}/my-day": {
-            "put": {
-                "operationId": "savedEvent.addToMyDay",
-                "tags": [
-                    "SavedEvent"
-                ],
-                "parameters": [
-                    {
-                        "name": "eventId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "`SavedEventResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/SavedEventResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            },
-            "delete": {
-                "operationId": "savedEvent.removeFromMyDay",
-                "tags": [
-                    "SavedEvent"
-                ],
-                "parameters": [
-                    {
-                        "name": "eventId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "`SavedEventResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/SavedEventResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            }
-        },
         "/search": {
             "get": {
                 "operationId": "search.events",
-                "summary": "Keyword search in event titles and descriptions, grouped by venue\n(replaces wssearchtext.php). Only events that haven't finished",
+                "summary": "Keyword search in event titles and descriptions, grouped by venue\n(replaces wssearchtext.php). Only events still running on or after\n?from=YYYY-MM-DD (the day chosen in the app), or today if earlier or\nnot given",
                 "tags": [
                     "Search"
                 ],
@@ -1671,6 +1850,17 @@
                             "type": "string",
                             "minLength": 2,
                             "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
                         }
                     }
                 ],
@@ -1717,7 +1907,7 @@
         "/search/suggestions": {
             "get": {
                 "operationId": "search.suggestions",
-                "summary": "Type-ahead suggestions for the search box: venue names and London\nstations (replaces wsvenuesearch.php and wsareasearch.php)",
+                "summary": "Type-ahead suggestions for the search box: venues (by name or tags) and London\nstations (replaces wsvenuesearch.php and wsareasearch.php)",
                 "tags": [
                     "Search"
                 ],
@@ -2222,6 +2412,102 @@
                 ],
                 "title": "EventResource"
             },
+            "FavouriteVenueResource": {
+                "type": "object",
+                "properties": {
+                    "venue_id": {
+                        "type": "integer"
+                    },
+                    "added_at": {
+                        "type": "string"
+                    },
+                    "venue": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name"
+                                ]
+                            },
+                            "website": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "address": {
+                                "type": "array",
+                                "items": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "location": {
+                                "type": "object",
+                                "properties": {
+                                    "latitude": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "longitude": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "latitude",
+                                    "longitude"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "type",
+                            "website",
+                            "address",
+                            "location"
+                        ]
+                    }
+                },
+                "required": [
+                    "venue_id",
+                    "added_at",
+                    "venue"
+                ],
+                "title": "FavouriteVenueResource"
+            },
             "Interest": {
                 "type": "string",
                 "description": "The interest categories shown on the app's profile screen. Which venue types each one covers is set in config/interests.php.\n",
@@ -2232,14 +2518,119 @@
                     "cinema",
                     "landmarks",
                     "music",
-                    "nightlife",
                     "sport",
                     "special_events",
                     "markets",
-                    "outdoors",
-                    "food"
+                    "outdoors"
                 ],
                 "title": "Interest"
+            },
+            "PlannedEventResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "day": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EventResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "venue": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name"
+                                ]
+                            },
+                            "website": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "address": {
+                                "type": "array",
+                                "items": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "location": {
+                                "type": "object",
+                                "properties": {
+                                    "latitude": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "longitude": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "latitude",
+                                    "longitude"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "type",
+                            "website",
+                            "address",
+                            "location"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "day",
+                    "event",
+                    "venue"
+                ],
+                "title": "PlannedEventResource"
             },
             "PlannedVenueResource": {
                 "type": "object",
@@ -2283,6 +2674,21 @@
                                     "name"
                                 ]
                             },
+                            "website": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "address": {
+                                "type": "array",
+                                "items": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
                             "location": {
                                 "type": "object",
                                 "properties": {
@@ -2309,6 +2715,8 @@
                             "id",
                             "name",
                             "type",
+                            "website",
+                            "address",
                             "location"
                         ]
                     }
@@ -2334,12 +2742,10 @@
                                 "cinema",
                                 "landmarks",
                                 "music",
-                                "nightlife",
                                 "sport",
                                 "special_events",
                                 "markets",
-                                "outdoors",
-                                "food"
+                                "outdoors"
                             ]
                         }
                     },
@@ -2351,13 +2757,17 @@
                     },
                     "email_ending_reminders": {
                         "type": "boolean"
+                    },
+                    "email_day_plan_reminders": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
                     "interests",
                     "only_my_interests",
                     "email_new_events",
-                    "email_ending_reminders"
+                    "email_ending_reminders",
+                    "email_day_plan_reminders"
                 ],
                 "title": "ProfileResource"
             },
@@ -2368,7 +2778,8 @@
                         "type": "integer"
                     },
                     "in_my_day": {
-                        "type": "boolean"
+                        "type": "boolean",
+                        "description": "Kept for app builds from before Day Plans, which expect it;\nplans are now in me/planned-events"
                     },
                     "saved_at": {
                         "type": "string"
@@ -2460,6 +2871,10 @@
                     "email_verified": {
                         "type": "boolean"
                     },
+                    "has_password": {
+                        "type": "boolean",
+                        "description": "False for Sign in with Apple or Google and passkey-only\naccounts, so the app can hide \"Change Password\""
+                    },
                     "created_at": {
                         "type": [
                             "string",
@@ -2473,6 +2888,7 @@
                     "last_name",
                     "email",
                     "email_verified",
+                    "has_password",
                     "created_at"
                 ],
                 "title": "UserResource"
@@ -2512,6 +2928,13 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "instagram": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The venue's Instagram profile link, or null when it has none"
                     },
                     "address": {
                         "type": "array",
@@ -2808,6 +3231,7 @@
                     "id",
                     "name",
                     "website",
+                    "instagram",
                     "address",
                     "location",
                     "facilities"

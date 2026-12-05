@@ -32,6 +32,7 @@ import uk.makemydaylondon.mmd.data.repository.MeRepository
 import uk.makemydaylondon.mmd.data.repository.VenueRepository
 import uk.makemydaylondon.mmd.data.routes.WalkingRoute
 import uk.makemydaylondon.mmd.data.routes.WalkingRouteStore
+import uk.makemydaylondon.mmd.data.settings.MapDay
 import uk.makemydaylondon.mmd.data.session.SessionManager
 import uk.makemydaylondon.mmd.data.session.SessionState
 import uk.makemydaylondon.mmd.ui.common.LoadState
@@ -64,6 +65,7 @@ class ExploreViewModel @Inject constructor(
     session: SessionManager,
     me: MeRepository,
     private val walking: WalkingRouteStore,
+    private val mapDay: MapDay,
 ) : ViewModel() {
 
     /** The place name for the title, or null on the Explore tab */
@@ -148,7 +150,11 @@ class ExploreViewModel @Inject constructor(
         moveSearch(point, force = true)
     }
 
-    fun setDate(date: LocalDate) = _search.update { it.copy(date = date) }
+    fun setDate(date: LocalDate) {
+        _search.update { it.copy(date = date) }
+        // Search follows the Explore tab's day, not a nearby search's
+        if (placeName == null) mapDay.set(date)
+    }
 
     fun select(venueId: Int?) {
         _selectedVenueId.value = venueId

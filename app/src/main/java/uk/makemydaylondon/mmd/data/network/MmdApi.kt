@@ -64,8 +64,9 @@ interface MmdApi {
     @GET("venue-types")
     suspend fun venueTypes(): DataEnvelope<List<VenueType>>
 
+    /** Events still running on or after [from] (YYYY-MM-DD; earlier days count as today) */
     @GET("search")
-    suspend fun searchEvents(@Query("q") text: String): DataEnvelope<List<Venue>>
+    suspend fun searchEvents(@Query("q") text: String, @Query("from") from: String? = null): DataEnvelope<List<Venue>>
 
     @GET("search/suggestions")
     suspend fun searchSuggestions(@Query("q") text: String): DataEnvelope<SearchSuggestions>

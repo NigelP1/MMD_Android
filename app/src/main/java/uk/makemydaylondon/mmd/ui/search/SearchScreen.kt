@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.LocalDate
 import uk.makemydaylondon.mmd.R
 import uk.makemydaylondon.mmd.data.model.StationSuggestion
 import uk.makemydaylondon.mmd.data.model.Venue
@@ -55,6 +56,7 @@ import uk.makemydaylondon.mmd.ui.common.SectionHeader
 import uk.makemydaylondon.mmd.ui.common.VenueBadge
 import uk.makemydaylondon.mmd.ui.common.selectableRow
 import uk.makemydaylondon.mmd.ui.common.selectableRowColors
+import uk.makemydaylondon.mmd.ui.common.rememberFormatter
 
 @Composable
 fun SearchScreen(
@@ -105,7 +107,7 @@ fun SearchScreen(
                         selection = selection,
                     )
                 } else {
-                    Results(results, state.submittedQuery.orEmpty(), viewModel::search, onOpenVenue, onOpenEvent, selection)
+                    Results(results, state.submittedQuery.orEmpty(), state.submittedFrom, viewModel::search, onOpenVenue, onOpenEvent, selection)
                 }
             }
         }
@@ -161,6 +163,7 @@ private fun Suggestions(
 private fun Results(
     results: LoadState<List<Venue>>,
     query: String,
+    from: LocalDate?,
     onRetry: () -> Unit,
     onOpenVenue: (Int) -> Unit,
     onOpenEvent: (Int, Int) -> Unit,
@@ -179,7 +182,12 @@ private fun Results(
         is LoadState.Loaded -> if (results.value.isEmpty()) {
             EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.search_no_results, query), stringResource(R.string.search_no_results_hint))
         } else {
+            val formatter = rememberFormatter()
             LazyColumn(Modifier.fillMaxSize()) {
+                // Which day the results start from, when it isn't today
+                if (from != null && from > formatter.today) {
+                    item(key = "from") { Footnote(stringResource(R.string.search_from_day, formatter.day(from))) }
+                }
                 results.value.forEach { venue ->
                     item(key = "venue-${venue.id}") {
                         val selected = selection?.eventId == null && selection?.venueId == venue.id

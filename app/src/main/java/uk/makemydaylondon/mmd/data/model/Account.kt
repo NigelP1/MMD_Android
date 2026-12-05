@@ -10,6 +10,8 @@ data class Account(
     val lastName: String? = null,
     val email: String = "",
     val emailVerified: Boolean = false,
+    /** False for Google and passkey-only accounts; null if not known (saved before the server sent it) */
+    val hasPassword: Boolean? = null,
     val createdAt: String? = null,
 ) {
     val fullName: String get() = listOfNotNull(firstName, lastName).joinToString(" ")

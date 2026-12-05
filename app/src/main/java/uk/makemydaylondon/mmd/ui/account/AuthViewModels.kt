@@ -114,6 +114,18 @@ sealed interface CodeOutcome {
     data class PasswordChanged(val message: String) : CodeOutcome
 }
 
+/** Changing the password while logged in, confirmed with the current one. The outcome is the server's message. */
+@HiltViewModel
+class ChangePasswordViewModel @Inject constructor(private val auth: AuthRepository) : FormViewModel<String>() {
+
+    fun canSubmit(current: String, new: String): Boolean = current.isNotEmpty() && new.length >= MIN_PASSWORD_LENGTH
+
+    fun change(current: String, new: String) {
+        if (!canSubmit(current, new)) return
+        submit { auth.changePassword(current, new) }
+    }
+}
+
 /** Entering an emailed code: to confirm an address (which logs in), or with a new password. */
 @HiltViewModel
 class CodeViewModel @Inject constructor(

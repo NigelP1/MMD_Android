@@ -10,6 +10,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 import uk.makemydaylondon.mmd.data.model.Account
+import uk.makemydaylondon.mmd.data.model.ChangePasswordRequest
 import uk.makemydaylondon.mmd.data.model.ContactRequest
 import uk.makemydaylondon.mmd.data.model.DataEnvelope
 import uk.makemydaylondon.mmd.data.model.DeleteAccountRequest
@@ -157,6 +158,10 @@ interface MmdApi {
     suspend fun unsaveEvent(@Path("eventId") eventId: Int)
 
     /** Events in the Day Plan from today onwards, by day then start time */
+    /** Other devices are logged out; this one isn't */
+    @PUT("me/password")
+    suspend fun changePassword(@Body body: ChangePasswordRequest): MessageResponse
+
     @GET("me/planned-events")
     suspend fun plannedEvents(): DataEnvelope<List<PlannedEvent>>
 

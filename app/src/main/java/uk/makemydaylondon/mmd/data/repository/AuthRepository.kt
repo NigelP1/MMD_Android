@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import uk.makemydaylondon.mmd.data.model.Account
 import uk.makemydaylondon.mmd.data.model.DeleteAccountRequest
+import uk.makemydaylondon.mmd.data.model.ChangePasswordRequest
 import uk.makemydaylondon.mmd.data.model.EmailRequest
 import uk.makemydaylondon.mmd.data.model.GoogleSignInRequest
 import uk.makemydaylondon.mmd.data.model.LoginRequest
@@ -50,6 +51,10 @@ class AuthRepository @Inject constructor(
         apiCall { api.resetPassword(ResetPasswordRequest(email.trim(), code.trim(), password)) }.message
 
     /** [idToken] and the raw [nonce] given to Credential Manager's Google option */
+    /** Returns the server's confirmation. The account's other devices are logged out. */
+    suspend fun changePassword(current: String, new: String): String =
+        apiCall { api.changePassword(ChangePasswordRequest(current, new)) }.message
+
     suspend fun signInWithGoogle(idToken: String, nonce: String): LoginResponse {
         val response = apiCall { api.googleSignIn(GoogleSignInRequest(idToken, nonce, DEVICE_NAME)) }
         session.signIn(response)

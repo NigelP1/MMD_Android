@@ -264,4 +264,7 @@
     <string name="favourites_empty_title">No favourites yet</string>
     <string name="favourites_empty_message">Open a venue and tap Add to Favourites.</string>
     <string name="favourites_load_failed">Couldn\'t load your favourites</string>
+    <string name="change_password_title">Change password</string>
+    <string name="field_current_password">Current password</string>
+    <string name="change_password_help">New passwords need at least 8 characters. Your other devices will be logged out.</string>
 </resources>

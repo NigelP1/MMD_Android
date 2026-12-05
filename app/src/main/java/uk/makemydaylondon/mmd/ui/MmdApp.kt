@@ -54,6 +54,7 @@ import kotlin.reflect.KClass
 import uk.makemydaylondon.mmd.R
 import uk.makemydaylondon.mmd.data.model.StationSuggestion
 import uk.makemydaylondon.mmd.ui.account.AccountScreen
+import uk.makemydaylondon.mmd.ui.account.ChangePasswordScreen
 import uk.makemydaylondon.mmd.ui.account.DeleteAccountScreen
 import uk.makemydaylondon.mmd.ui.account.EmailCodeScreen
 import uk.makemydaylondon.mmd.ui.account.ForgotPasswordScreen
@@ -298,6 +299,7 @@ private fun MmdNavHost(navController: NavHostController, nav: AppNavigation, two
                 onOpenDeleteAccount = { navController.navigate(DeleteAccountRoute) },
                 onOpenInfo = { navController.navigate(InfoRoute) },
                 onOpenPasskeys = { navController.navigate(PasskeysRoute) },
+                onOpenChangePassword = { navController.navigate(ChangePasswordRoute(it)) },
             )
         }
 
@@ -337,6 +339,7 @@ private fun MmdNavHost(navController: NavHostController, nav: AppNavigation, two
         }
         composable<InterestsRoute> { InterestsScreen(onBack = back) }
         composable<PasskeysRoute> { PasskeysScreen(onBack = back) }
+        composable<ChangePasswordRoute> { entry -> ChangePasswordScreen(entry.toRoute<ChangePasswordRoute>().email, onBack = back) }
         composable<DeleteAccountRoute> {
             DeleteAccountScreen(onBack = back, onDeleted = { navController.popBackStack<AccountRoute>(inclusive = false) })
         }

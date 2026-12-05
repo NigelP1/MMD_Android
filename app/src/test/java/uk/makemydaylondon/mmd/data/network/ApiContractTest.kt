@@ -114,14 +114,10 @@ class ApiContractTest {
         // Catching up with iOS (December 2026). Each entry goes when its
         // feature is added; all of these should be empty again afterwards.
 
-        /** New endpoint for Change Password */
-        val PENDING_ENDPOINTS = setOf(
-            "PUT /me/password",
-        )
+        val PENDING_ENDPOINTS = emptySet<String>()
 
         /** Fields the app doesn't read yet */
         val PENDING_FIELDS = mapOf(
-            "UserResource" to setOf("has_password"),
             "ProfileResource" to setOf("email_day_plan_reminders"),
         )
 

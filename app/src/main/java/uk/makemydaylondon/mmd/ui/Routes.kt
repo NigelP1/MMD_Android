@@ -34,6 +34,7 @@ enum class CodePurpose { VerifyEmail, ResetPassword }
 
 @Serializable data object InterestsRoute
 @Serializable data object PasskeysRoute
+@Serializable data class ChangePasswordRoute(val email: String)
 @Serializable data object DeleteAccountRoute
 
 // Information

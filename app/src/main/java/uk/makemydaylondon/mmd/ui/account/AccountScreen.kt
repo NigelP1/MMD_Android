@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.DevicesOther
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ fun AccountScreen(
     onOpenDeleteAccount: () -> Unit,
     onOpenInfo: () -> Unit,
     onOpenPasskeys: () -> Unit,
+    onOpenChangePassword: (email: String) -> Unit,
     viewModel: AccountViewModel = hiltViewModel(),
 ) {
     val session by viewModel.session.collectAsStateWithLifecycle()
@@ -58,7 +60,7 @@ fun AccountScreen(
                 MenuRow(Icons.Outlined.Info, stringResource(R.string.info_title), onOpenInfo)
             }
             is SessionState.SignedIn -> ReadableColumn(modifier) {
-                AccountDetails(s.account, viewModel, onOpenInterests, onOpenDeleteAccount, onOpenInfo, onOpenPasskeys)
+                AccountDetails(s.account, viewModel, onOpenInterests, onOpenDeleteAccount, onOpenInfo, onOpenPasskeys, onOpenChangePassword)
             }
         }
     }
@@ -72,6 +74,7 @@ private fun AccountDetails(
     onOpenDeleteAccount: () -> Unit,
     onOpenInfo: () -> Unit,
     onOpenPasskeys: () -> Unit,
+    onOpenChangePassword: (email: String) -> Unit,
 ) {
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
@@ -84,6 +87,10 @@ private fun AccountDetails(
     HorizontalDivider()
     MenuRow(Icons.Outlined.FavoriteBorder, stringResource(R.string.interests_menu), onOpenInterests)
     MenuRow(Icons.Outlined.Key, stringResource(R.string.passkeys_title), onOpenPasskeys)
+    // Hidden only when the account certainly has no password
+    if (account.hasPassword != false) {
+        MenuRow(Icons.Outlined.Password, stringResource(R.string.change_password_title), { onOpenChangePassword(account.email) })
+    }
     MenuRow(Icons.Outlined.Info, stringResource(R.string.info_title), onOpenInfo)
     HorizontalDivider()
     MenuRow(Icons.AutoMirrored.Outlined.Logout, stringResource(R.string.action_log_out), viewModel::logOut, enabled = !busy)

@@ -263,4 +263,7 @@
     <string name="favourites_empty_title">Aucun favori pour le moment</string>
     <string name="favourites_empty_message">Ouvrez un lieu et appuyez sur « Ajouter aux favoris ».</string>
     <string name="favourites_load_failed">Impossible de charger vos favoris</string>
+    <string name="change_password_title">Changer le mot de passe</string>
+    <string name="field_current_password">Mot de passe actuel</string>
+    <string name="change_password_help">Les nouveaux mots de passe doivent comporter au moins 8 caractères. Vos autres appareils seront déconnectés.</string>
 </resources>

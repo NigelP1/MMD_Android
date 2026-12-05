@@ -24,6 +24,8 @@ import kotlinx.serialization.json.JsonObject
 
 @Serializable data class ResetPasswordRequest(val email: String, val code: String, val password: String)
 
+@Serializable data class ChangePasswordRequest(val currentPassword: String, val password: String)
+
 @Serializable data class GoogleSignInRequest(val idToken: String, val nonce: String, val deviceName: String)
 
 @Serializable data class PasskeyLoginRequest(

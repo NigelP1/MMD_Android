@@ -106,6 +106,20 @@ class ApiClientTest {
     }
 
     @Test
+    fun changingThePasswordSendsBothAndKeepsThisDeviceSignedIn() = runBlocking {
+        signedInAs("1|secret")
+        respond(200, """{"message":"Your password has been changed. Your other devices have been logged out."}""")
+
+        val message = AuthRepository(api, session).changePassword("old-pw", "new-password")
+
+        assertThat(message).startsWith("Your password has been changed")
+        val request = server.takeRequest()
+        assertThat("${request.method} ${request.url.encodedPath}").isEqualTo("PUT /api/v1/me/password")
+        assertThat(request.body?.utf8()).isEqualTo("""{"current_password":"old-pw","password":"new-password"}""")
+        assertThat(session.awaitToken()).isEqualTo("1|secret")
+    }
+
+    @Test
     fun validationErrorsKeepTheFieldMessages() {
         respond(422, """{"message":"The email field must be a valid email address.","errors":{"email":["The email field must be a valid email address."]}}""")
 

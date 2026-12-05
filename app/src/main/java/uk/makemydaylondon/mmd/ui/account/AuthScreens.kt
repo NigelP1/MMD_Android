@@ -331,3 +331,50 @@ fun EmailCodeScreen(
         )
     }
 }
+
+/** Changing the password while logged in. The server logs out the account's other devices. */
+@Composable
+fun ChangePasswordScreen(
+    email: String,
+    onBack: () -> Unit,
+    viewModel: ChangePasswordViewModel = hiltViewModel(),
+) {
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
+    val outcome by viewModel.outcome.collectAsStateWithLifecycle()
+    var current by rememberSaveable { mutableStateOf("") }
+    var new by rememberSaveable { mutableStateOf("") }
+    val submit = { viewModel.change(current, new) }
+
+    MmdScaffold(stringResource(R.string.change_password_title), onBack = onBack) { modifier ->
+        ReadableColumn(modifier) {
+            Text(email, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PasswordField(
+                current, { current = it }, error,
+                label = stringResource(R.string.field_current_password), field = "current_password",
+            )
+            PasswordField(
+                new, { new = it }, error,
+                label = stringResource(R.string.field_new_password), isNew = true,
+                help = stringResource(R.string.change_password_help), onDone = submit,
+            )
+            GeneralError(error, shownFields = listOf("current_password", "password"))
+            SubmitButton(stringResource(R.string.change_password_title), busy, viewModel.canSubmit(current, new), onClick = submit)
+        }
+    }
+
+    outcome?.let { message ->
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.password_changed_title)) },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.consumeOutcome()
+                    onBack()
+                }) { Text(stringResource(R.string.action_ok)) }
+            },
+        )
+    }
+}
+

@@ -1,0 +1,178 @@
+<title>Venue Location Audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a work list. Summary strip, filter bar, then one row per venue, worst first. */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --fg: #16202a;
+  --muted: #5b6875;
+  --line: #dde2e7;
+  --accent: #0b6e7f;          /* the app's teal */
+  --wrong: #b3261e; --wrong-bg: #fce8e6;
+  --check: #8a5a00; --check-bg: #fdf1d6;
+  --none: #5b6875; --none-bg: #eceff2;
+  --ok: #1e7a3c; --ok-bg: #e3f3e8;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1417; --surface: #172026; --fg: #e3e8ec; --muted: #9aa7b2; --line: #2a353d; --accent: #5cc6d6;
+  --wrong: #ffb4ab; --wrong-bg: #3d1b19; --check: #f2c46b; --check-bg: #3a2c10;
+  --none: #b2bdc6; --none-bg: #242e35; --ok: #8fd6a5; --ok-bg: #16301f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1417; --surface: #172026; --fg: #e3e8ec; --muted: #9aa7b2; --line: #2a353d; --accent: #5cc6d6;
+  --wrong: #ffb4ab; --wrong-bg: #3d1b19; --check: #f2c46b; --check-bg: #3a2c10;
+  --none: #b2bdc6; --none-bg: #242e35; --ok: #8fd6a5; --ok-bg: #16301f; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); margin: 6px 0 0; max-width: 68ch; }
+
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+  display: grid; gap: 2px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.tile[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tile .n { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .k { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.tile.wrong .n { color: var(--wrong); } .tile.check .n { color: var(--check); }
+.tile.nomatch .n { color: var(--none); } .tile.ok .n { color: var(--ok); }
+@media (max-width: 560px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bar input[type=search] { flex: 1 1 240px; min-width: 0; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); font: inherit; }
+.bar label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: .9rem; }
+.count { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+.list { display: grid; gap: 8px; }
+.row { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px;
+  padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+.row.wrong { border-left-color: var(--wrong); } .row.check { border-left-color: var(--check); }
+.row.nomatch { border-left-color: var(--none); } .row.ok { border-left-color: var(--ok); }
+.row.done { opacity: .5; }
+.title { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; min-width: 0; }
+.name { font-weight: 600; }
+.id { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); }
+.pill { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 99px; }
+.pill.wrong { color: var(--wrong); background: var(--wrong-bg); } .pill.check { color: var(--check); background: var(--check-bg); }
+.pill.nomatch { color: var(--none); background: var(--none-bg); } .pill.ok { color: var(--ok); background: var(--ok-bg); }
+.dist { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.dist small { display: block; font-family: var(--font-body); font-size: .72rem; font-weight: 400; color: var(--muted); }
+.addr, .notes { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
+.notes { color: var(--fg); }
+.coords { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: .88rem; }
+.coord { display: flex; gap: 6px; align-items: center; }
+.coord b { font-weight: 500; color: var(--muted); }
+.coord code { font-family: var(--font-mono); font-size: .84rem; }
+button.copy, a.btn { font: inherit; font-size: .82rem; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line);
+  background: transparent; color: var(--accent); cursor: pointer; text-decoration: none; white-space: nowrap; }
+button.copy:hover, a.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.done-toggle { margin-left: auto; display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: .85rem; }
+.empty { color: var(--muted); padding: 24px; text-align: center; }
+.foot { color: var(--muted); font-size: .85rem; max-width: 72ch; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Venue Location Audit</h1>
+    <p class="lede">Each venue's stored position compared with OpenStreetMap, found by the venue's name and then by its address, and with its postcode's centre. Worst first. Distances are from the stored point to the matched building's outline, or to its point when there's no outline.</p>
+  </header>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Filter by name, address or ID" aria-label="Filter venues">
+    <label><input type="checkbox" id="hideDone"> Hide ones marked fixed</label>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const DATA = /*DATA*/;
+const META = /*META*/;
+const LABEL = { wrong: "Wrong", check: "Check", nomatch: "No match", ok: "OK" };
+const ORDER = ["wrong", "check", "nomatch", "ok"];
+let filter = null;
+
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("fixed") || "[]"); } catch { return []; } },
+  set(v) { try { localStorage.setItem("fixed", JSON.stringify(v)); } catch {} },
+};
+let fixed = new Set(store.get());
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = p => p ? `${p[0].toFixed(6)}, ${p[1].toFixed(6)}` : "";
+const osm = p => `https://www.openstreetmap.org/?mlat=${p[0]}&mlon=${p[1]}#map=19/${p[0]}/${p[1]}`;
+const both = (a, b) => `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${a[0]}%2C${a[1]}%3B${b[0]}%2C${b[1]}`;
+const metres = m => m == null ? "—" : m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m} m`;
+
+function summary() {
+  document.getElementById("summary").innerHTML = ORDER.map(k => {
+    const n = DATA.filter(r => r.status === k).length;
+    return `<button class="tile ${k}" data-k="${k}" aria-pressed="${filter === k}"><span class="n">${n}</span><span class="k">${LABEL[k]}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".tile").forEach(t => t.onclick = () => { filter = filter === t.dataset.k ? null : t.dataset.k; render(); });
+}
+
+function row(r) {
+  const done = fixed.has(r.id);
+  const stored = r.stored && r.stored[0] != null ? r.stored : null;
+  const coords = [];
+  if (stored) coords.push(`<span class="coord"><b>Stored</b> <a class="btn" href="${osm(stored)}" target="_blank" rel="noopener"><code>${fmt(stored)}</code></a></span>`);
+  if (r.suggested) coords.push(`<span class="coord"><b>Suggested</b> <code>${fmt(r.suggested)}</code>
+      <button class="copy" data-v="${r.suggested[0]}" data-label="Copy lat">Copy lat</button><button class="copy" data-v="${r.suggested[1]}" data-label="Copy lng">Copy lng</button></span>`);
+  if (stored && r.suggested && r.status !== "ok") coords.push(`<a class="btn" href="${both(stored, r.suggested)}" target="_blank" rel="noopener">Both on map ↗</a>`);
+  const matched = r.osmName ? `Matched “${esc(r.osmName.split(",")[0])}” by ${r.source}` : r.source === "address" ? "Matched by address" : "";
+  const notes = [matched, ...(r.notes || [])].filter(Boolean).join(" · ");
+  return `<article class="row ${r.status}${done ? " done" : ""}">
+    <div class="title"><span class="name">${esc(r.name)}</span><span class="id">#${r.id}</span><span class="pill ${r.status}">${LABEL[r.status]}</span>${r.insideOutline ? `<span class="pill ok">Inside outline</span>` : ""}</div>
+    <div class="dist">${metres(r.distance)}<small>${r.postcodeDistance != null ? metres(r.postcodeDistance) + " from postcode centre" : ""}</small></div>
+    <div class="addr">${esc(r.address)}</div>
+    ${notes ? `<div class="notes">${esc(notes)}</div>` : ""}
+    <div class="coords">${coords.join("")}
+      <label class="done-toggle"><input type="checkbox" data-id="${r.id}" ${done ? "checked" : ""}> Fixed</label></div>
+  </article>`;
+}
+
+function render() {
+  summary();
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const hide = document.getElementById("hideDone").checked;
+  const rows = DATA.filter(r => (!filter || r.status === filter) && (!hide || !fixed.has(r.id)) &&
+    (!q || `${r.name} ${r.address} ${r.id}`.toLowerCase().includes(q)));
+  document.getElementById("count").textContent = `${rows.length} of ${DATA.length}`;
+  document.getElementById("list").innerHTML = rows.length ? rows.map(row).join("") : `<div class="empty">No venues match.</div>`;
+}
+
+document.getElementById("list").addEventListener("click", async e => {
+  const b = e.target.closest("button.copy");
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.v); b.textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector("code")); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = "Selected"; }
+  setTimeout(() => b.textContent = b.dataset.label, 1500);
+});
+document.getElementById("list").addEventListener("change", e => {
+  const id = Number(e.target.dataset.id);
+  if (!id) return;
+  e.target.checked ? fixed.add(id) : fixed.delete(id);
+  store.set([...fixed]);
+  e.target.closest(".row").classList.toggle("done", e.target.checked);
+});
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("hideDone").addEventListener("change", render);
+document.getElementById("foot").textContent =
+  `Audited ${META.date} from the public API (${DATA.length} venues). Location data © OpenStreetMap contributors; postcode centres from postcodes.io. “Fixed” ticks are kept in this browser only.`;
+render();
+</script>

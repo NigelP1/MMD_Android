@@ -3,7 +3,7 @@
     <!-- Onglets -->
     <string name="tab_explore">Explorer</string>
     <string name="tab_search">Rechercher</string>
-    <string name="tab_my_day">Ma journée</string>
+    <string name="tab_day_plan">Programme</string>
     <string name="tab_account">Compte</string>
 
     <!-- Actions courantes -->
@@ -49,12 +49,12 @@
     <string name="section_getting_there">Accès</string>
     <string name="section_upcoming_events">Événements à venir</string>
     <string name="section_venue">Lieu</string>
-    <string name="venue_in_my_day">Dans Ma journée : %1$s</string>
+    <string name="in_day_plan">Au programme : %1$s</string>
     <string name="venue_log_in_to_plan">Connectez-vous pour planifier votre journée.</string>
     <string name="venue_no_events">Aucun événement annoncé pour le moment. Consultez le site web du lieu.</string>
-    <string name="action_add_to_my_day">Ajouter à Ma journée</string>
+    <string name="action_add_to_day_plan">Ajouter au programme</string>
     <string name="action_add_another_day">Ajouter à un autre jour</string>
-    <string name="action_remove_from_my_day">Retirer de Ma journée</string>
+    <string name="action_remove_from_day_plan">Retirer du programme</string>
     <string name="action_visit_website">Consulter le site web</string>
     <string name="action_walking_directions">Itinéraire à pied</string>
     <string name="walk_summary">%1$d min à pied · %2$s</string>
@@ -72,7 +72,6 @@
     <!-- Événement -->
     <string name="action_save">Enregistrer</string>
     <string name="event_saved">Enregistré</string>
-    <string name="event_in_my_day">Dans Ma journée</string>
     <string name="event_log_in_to_save">Connectez-vous pour enregistrer des événements et planifier votre journée. Nous vous enverrons un e-mail avant la fin des événements enregistrés.</string>
     <string name="action_event_website">Site web de l’événement</string>
     <string name="action_add_to_calendar">Ajouter à l’agenda</string>
@@ -88,15 +87,15 @@
     <string name="search_no_results">Aucun résultat pour « %1$s »</string>
     <string name="search_no_results_hint">Vérifiez l’orthographe ou essayez un autre mot.</string>
 
-    <!-- Ma journée et événements enregistrés -->
+    <!-- Programme et événements enregistrés -->
     <string name="saved_title">Enregistrés</string>
     <string name="saved_signed_out_title">Enregistrez des événements pour plus tard</string>
-    <string name="saved_signed_out_message">Connectez-vous pour enregistrer des événements, planifier votre journée et recevoir un rappel avant leur fin.</string>
+    <string name="saved_signed_out_message">Connectez-vous pour enregistrer des événements, planifier vos journées et recevoir un rappel avant la fin des événements.</string>
     <string name="saved_load_failed">Impossible de charger vos événements</string>
     <string name="saved_empty_title">Aucun événement enregistré</string>
     <string name="saved_empty_message">Ouvrez un événement et appuyez sur « Enregistrer ».</string>
-    <string name="my_day_empty_title">Rien de prévu pour l’instant</string>
-    <string name="my_day_empty_message">Ouvrez un événement ou un lieu et appuyez sur « Ajouter à Ma journée ».</string>
+    <string name="day_plan_empty_title">Rien de prévu pour l’instant</string>
+    <string name="day_plan_empty_message">Ouvrez un événement ou un lieu et appuyez sur « Ajouter au programme ».</string>
     <string name="action_unsave">Retirer des enregistrés</string>
 
     <!-- Connexion et comptes -->
@@ -177,7 +176,7 @@
 
     <!-- Suppression du compte -->
     <string name="delete_account_title">Supprimer le compte</string>
-    <string name="delete_account_warning">Cette action supprime définitivement votre compte, vos centres d’intérêt, vos événements enregistrés et Ma journée, et vous déconnecte sur tous vos appareils. Elle est irréversible.</string>
+    <string name="delete_account_warning">Cette action supprime définitivement votre compte, vos centres d’intérêt, vos événements enregistrés et votre programme, et vous déconnecte sur tous vos appareils. Elle est irréversible.</string>
     <string name="delete_with_password">Mot de passe</string>
     <string name="delete_with_code">Code par e-mail</string>
     <string name="delete_with_code_help">Utilisez un code envoyé par e-mail si vous vous connectez avec Google ou une clé d’accès.</string>

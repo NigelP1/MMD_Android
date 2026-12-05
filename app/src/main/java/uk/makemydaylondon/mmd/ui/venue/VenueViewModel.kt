@@ -18,8 +18,8 @@ import uk.makemydaylondon.mmd.data.model.London
 import uk.makemydaylondon.mmd.data.model.PlannedVenue
 import uk.makemydaylondon.mmd.data.model.Venue
 import uk.makemydaylondon.mmd.data.network.ApiException
-import uk.makemydaylondon.mmd.data.repository.MyDayState
-import uk.makemydaylondon.mmd.data.repository.MyDayStore
+import uk.makemydaylondon.mmd.data.repository.DayPlanState
+import uk.makemydaylondon.mmd.data.repository.DayPlanStore
 import uk.makemydaylondon.mmd.data.repository.VenueRepository
 import uk.makemydaylondon.mmd.data.session.SessionManager
 import uk.makemydaylondon.mmd.data.session.SessionState
@@ -30,7 +30,7 @@ import uk.makemydaylondon.mmd.ui.common.LoadState
 class VenueViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val venues: VenueRepository,
-    private val myDayStore: MyDayStore,
+    private val dayPlanStore: DayPlanStore,
     session: SessionManager,
 ) : ViewModel() {
 
@@ -42,13 +42,13 @@ class VenueViewModel @Inject constructor(
     private val _state = MutableStateFlow<LoadState<Venue>>(LoadState.Loading)
     val state: StateFlow<LoadState<Venue>> = _state.asStateFlow()
 
-    val myDay: StateFlow<MyDayState> = myDayStore.state
+    val dayPlan: StateFlow<DayPlanState> = dayPlanStore.state
 
     val signedIn: StateFlow<Boolean> = session.state
         .map { it is SessionState.SignedIn }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    /** A failed My Day change, until dismissed */
+    /** A failed Day Plan change, until dismissed */
     private val _actionError = MutableStateFlow<ApiException?>(null)
     val actionError: StateFlow<ApiException?> = _actionError.asStateFlow()
 
@@ -67,9 +67,9 @@ class VenueViewModel @Inject constructor(
         }
     }
 
-    fun planVisit(day: LocalDate) = change { myDayStore.planVisit(venueId, day) }
+    fun planVisit(day: LocalDate) = change { dayPlanStore.planVisit(venueId, day) }
 
-    fun removePlan(planned: PlannedVenue) = change { myDayStore.removePlan(planned) }
+    fun removePlan(planned: PlannedVenue) = change { dayPlanStore.removePlan(planned) }
 
     fun dismissError() {
         _actionError.value = null

@@ -110,6 +110,19 @@ class ModelDecodingTest {
     }
 
     @Test
+    fun plannedEvent() {
+        val planned = MmdJson.decodeFromString<PlannedEvent>(
+            """{"id":4,"day":"2026-12-12","event":{"id":9,"venue_id":10,"title":"Carols","starts_on":"2026-12-01","ends_on":"2026-12-24"},
+               "venue":{"id":10,"name":"Cadogan Hall","type":null,"website":"https://cadoganhall.com/",
+               "address":["5 Sloane Terrace","London","SW1X 9DQ"],"location":{"latitude":51.5,"longitude":-0.16}}}""",
+        )
+        assertThat(planned.day).isEqualTo(LocalDate.of(2026, 12, 12))
+        assertThat(planned.event.title).isEqualTo("Carols")
+        assertThat(planned.venue?.address).containsExactly("5 Sloane Terrace", "London", "SW1X 9DQ").inOrder()
+        assertThat(planned.venue?.website).isEqualTo("https://cadoganhall.com/")
+    }
+
+    @Test
     fun plannedVenue() {
         val planned = MmdJson.decodeFromString<PlannedVenue>(
             """{"id":3,"day":"2026-11-20","venue":{"id":10,"name":"Tate Modern",

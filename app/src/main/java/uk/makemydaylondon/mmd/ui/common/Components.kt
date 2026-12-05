@@ -299,16 +299,22 @@ fun ActionErrorDialog(error: ApiException?, onDismiss: () -> Unit) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DayPickerDialog(initialDay: LocalDate, confirmLabel: String, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
-    val today = London.today()
-    val first = today.toUtcMillis()
-    val last = today.plusDays(365).toUtcMillis()
+fun DayPickerDialog(
+    initialDay: LocalDate,
+    confirmLabel: String,
+    onPick: (LocalDate) -> Unit,
+    onDismiss: () -> Unit,
+    /** The days that can be chosen: from today to a year ahead unless narrower, e.g. the days an event is on */
+    days: ClosedRange<LocalDate> = London.today()..London.today().plusDays(365),
+) {
+    val first = days.start.toUtcMillis()
+    val last = days.endInclusive.toUtcMillis()
     val pickerState = rememberDatePickerState(
-        initialSelectedDateMillis = maxOf(initialDay, today).toUtcMillis(),
-        yearRange = today.year..today.plusDays(365).year,
+        initialSelectedDateMillis = initialDay.coerceIn(days.start, days.endInclusive).toUtcMillis(),
+        yearRange = days.start.year..days.endInclusive.year,
         selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis in first..last
-            override fun isSelectableYear(year: Int) = year in today.year..today.plusDays(365).year
+            override fun isSelectableYear(year: Int) = year in days.start.year..days.endInclusive.year
         },
     )
     DatePickerDialog(

@@ -50,10 +50,11 @@ object InterestSetSerializer : KSerializer<Set<Interest>> {
         decoder.decodeSerializableValue(names).mapNotNull(byName::get).toSet()
 }
 
-/** An event the user has saved, optionally in My Day. */
+/** An event the user has saved. */
 @Serializable
 data class SavedEvent(
     val eventId: Int,
+    /** The old My Day flag, still sent by the server; the Day Plan's planned events replaced it */
     val inMyDay: Boolean = false,
     val savedAt: String = "",
     /** Null if the crawler has since removed the event */
@@ -68,7 +69,16 @@ data class SavedEvent(
     )
 }
 
-/** A venue the user plans to visit on a given day (My Day). */
+/** An event in the Day Plan, on a day the user plans to go. An event can be planned on several days. */
+@Serializable
+data class PlannedEvent(
+    val id: Int,
+    val day: LocalDate,
+    val event: Event,
+    val venue: PlannedVenue.VenueSummary? = null,
+)
+
+/** A venue in the Day Plan, on the day the user plans to visit. */
 @Serializable
 data class PlannedVenue(
     val id: Int,
@@ -80,6 +90,8 @@ data class PlannedVenue(
         val id: Int,
         val name: String = "",
         val type: VenueType? = null,
+        val website: String? = null,
+        val address: List<String> = emptyList(),
         val location: Coordinate = Coordinate(),
     )
 }

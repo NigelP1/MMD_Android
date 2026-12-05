@@ -14,7 +14,9 @@ import uk.makemydaylondon.mmd.data.model.ContactTopic
 import uk.makemydaylondon.mmd.data.model.Passkey
 import uk.makemydaylondon.mmd.data.model.PasskeyChallenge
 import uk.makemydaylondon.mmd.data.model.PasskeyRegisterRequest
+import uk.makemydaylondon.mmd.data.model.PlanEventRequest
 import uk.makemydaylondon.mmd.data.model.PlanVisitRequest
+import uk.makemydaylondon.mmd.data.model.PlannedEvent
 import uk.makemydaylondon.mmd.data.model.PlannedVenue
 import uk.makemydaylondon.mmd.data.model.Profile
 import uk.makemydaylondon.mmd.data.model.SaveEventRequest
@@ -22,7 +24,7 @@ import uk.makemydaylondon.mmd.data.model.SavedEvent
 import uk.makemydaylondon.mmd.data.network.MmdApi
 import uk.makemydaylondon.mmd.data.network.apiCall
 
-/** The signed-in user's profile, saved events, My Day plans and passkeys. */
+/** The signed-in user's profile, saved events, Day Plan and passkeys. */
 @Singleton
 class MeRepository @Inject constructor(private val api: MmdApi) {
 
@@ -36,19 +38,21 @@ class MeRepository @Inject constructor(private val api: MmdApi) {
         apiCall { api.updateProfile(profile) }.data.also { _profileRevision.update { it + 1 } }
 
     /** Saved events that haven't finished, soonest first */
-    suspend fun savedEvents(myDayOnly: Boolean = false, includePast: Boolean = false): List<SavedEvent> =
-        apiCall {
-            api.savedEvents(myDayOnly = if (myDayOnly) 1 else null, includePast = if (includePast) 1 else null)
-        }.data
+    suspend fun savedEvents(includePast: Boolean = false): List<SavedEvent> =
+        apiCall { api.savedEvents(includePast = if (includePast) 1 else null) }.data
 
-    suspend fun saveEvent(eventId: Int, inMyDay: Boolean? = null): SavedEvent =
-        apiCall { api.saveEvent(SaveEventRequest(eventId, inMyDay)) }.data
+    /** Saves an event, or returns it if it's already saved */
+    suspend fun saveEvent(eventId: Int): SavedEvent = apiCall { api.saveEvent(SaveEventRequest(eventId)) }.data
 
+    /** Removes a saved event, and takes it out of the Day Plan */
     suspend fun unsaveEvent(eventId: Int) = apiCall { api.unsaveEvent(eventId) }
 
-    suspend fun setInMyDay(eventId: Int, inMyDay: Boolean): SavedEvent = apiCall {
-        if (inMyDay) api.addToMyDay(eventId) else api.removeFromMyDay(eventId)
-    }.data
+    suspend fun plannedEvents(): List<PlannedEvent> = apiCall { api.plannedEvents() }.data
+
+    suspend fun planEvent(eventId: Int, day: LocalDate): PlannedEvent =
+        apiCall { api.planEvent(PlanEventRequest(eventId, day)) }.data
+
+    suspend fun removePlannedEvent(id: Int) = apiCall { api.removePlannedEvent(id) }
 
     suspend fun plannedVenues(): List<PlannedVenue> = apiCall { api.plannedVenues() }.data
 

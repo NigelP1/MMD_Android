@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.makemydaylondon.mmd.R
-import uk.makemydaylondon.mmd.data.repository.MyDayState
+import uk.makemydaylondon.mmd.data.repository.DayPlanState
 import uk.makemydaylondon.mmd.ui.common.ActionErrorDialog
 import uk.makemydaylondon.mmd.ui.common.CenteredProgress
 import uk.makemydaylondon.mmd.ui.common.DetailRow
@@ -54,8 +54,17 @@ import uk.makemydaylondon.mmd.ui.common.VenueRow
 import uk.makemydaylondon.mmd.ui.common.VenueStyle
 import uk.makemydaylondon.mmd.ui.common.WalkingDirectionsRow
 import uk.makemydaylondon.mmd.ui.common.rememberFormatter
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.time.LocalDate
+import uk.makemydaylondon.mmd.data.model.London
+import uk.makemydaylondon.mmd.data.model.Event
+import uk.makemydaylondon.mmd.data.model.PlannedEvent
+import uk.makemydaylondon.mmd.ui.common.DayPickerDialog
+import uk.makemydaylondon.mmd.ui.common.PlannedDayRow
 
-/** An event: when and where, cost, description, Save and My Day, and links out. */
+/** An event: when and where, cost, Save and the Day Plan, description, and links out. */
 @Composable
 fun EventScreen(
     onBack: () -> Unit,
@@ -65,9 +74,10 @@ fun EventScreen(
     viewModel: EventViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val myDay by viewModel.myDay.collectAsStateWithLifecycle()
+    val dayPlan by viewModel.dayPlan.collectAsStateWithLifecycle()
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val actionError by viewModel.actionError.collectAsStateWithLifecycle()
+    var pickingDays by remember { mutableStateOf<ClosedRange<LocalDate>?>(null) }
 
     MmdScaffold(title = (state as? LoadState.Loaded)?.value?.event?.title.orEmpty(), onBack = onBack) { modifier ->
         when (val s = state) {
@@ -77,11 +87,19 @@ fun EventScreen(
                 Column(Modifier.widthIn(max = ReadableWidth).fillMaxWidth().padding(bottom = 24.dp)) {
                     EventDetailsContent(
                         details = s.value,
-                        myDay = myDay,
+                        dayPlan = dayPlan,
                         signedIn = signedIn,
-                        plannedDay = viewModel.date,
+                        dateShown = viewModel.date,
                         onSetSaved = { if (signedIn) viewModel.setSaved(it) else onLogIn() },
-                        onSetInMyDay = { if (signedIn) viewModel.setInMyDay(it) else onLogIn() },
+                        onAddToDayPlan = { days ->
+                            when {
+                                !signedIn -> onLogIn()
+                                // A one-day event goes straight in on its day
+                                days.start == days.endInclusive -> viewModel.plan(days.start)
+                                else -> pickingDays = days
+                            }
+                        },
+                        onRemovePlan = viewModel::removePlan,
                         onOpenVenue = { onOpenVenue(s.value.venue.id) },
                         onShowMap = onShowMap,
                     )
@@ -89,26 +107,43 @@ fun EventScreen(
             }
         }
     }
+    pickingDays?.let { days ->
+        DayPickerDialog(
+            initialDay = viewModel.date ?: days.start,
+            confirmLabel = stringResource(R.string.action_add),
+            onPick = viewModel::plan,
+            onDismiss = { pickingDays = null },
+            days = days,
+        )
+    }
     ActionErrorDialog(actionError, onDismiss = viewModel::dismissError)
+}
+
+/** The days an event can go in the Day Plan: the days it's on, from today to a year ahead. Null once it has finished. */
+internal fun plannableDays(event: Event, today: LocalDate = London.today()): ClosedRange<LocalDate>? {
+    val first = maxOf(event.startsOn, today)
+    val last = minOf(event.endsOn, today.plusDays(365))
+    return if (first <= last) first..last else null
 }
 
 @Composable
 private fun EventDetailsContent(
     details: EventDetails,
-    myDay: MyDayState,
+    dayPlan: DayPlanState,
     signedIn: Boolean,
-    plannedDay: java.time.LocalDate?,
+    dateShown: LocalDate?,
     onSetSaved: (Boolean) -> Unit,
-    onSetInMyDay: (Boolean) -> Unit,
+    onAddToDayPlan: (ClosedRange<LocalDate>) -> Unit,
+    onRemovePlan: (PlannedEvent) -> Unit,
     onOpenVenue: () -> Unit,
     onShowMap: () -> Unit,
 ) {
     val (event, venue) = details
     val context = LocalContext.current
     val formatter = rememberFormatter()
-    val isSaved = myDay.isSaved(event.id)
-    val inMyDay = myDay.isInMyDay(event.id)
-    val changing = event.id in myDay.changingEvents
+    val isSaved = dayPlan.isSaved(event.id)
+    val plans = dayPlan.plansForEvent(event.id)
+    val changing = event.id in dayPlan.changingEvents
 
     // When and where
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -119,26 +154,30 @@ private fun EventDetailsContent(
         event.cost?.takeIf { it.isNotBlank() }?.let { HeaderLine(Icons.Filled.CurrencyPound, formatCost(it)) }
     }
 
-    // Save and My Day
-    Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        ToggleButton(
-            on = isSaved,
-            enabled = !changing,
-            onIcon = Icons.Filled.Bookmark,
-            offIcon = Icons.Outlined.BookmarkBorder,
-            label = stringResource(if (isSaved) R.string.event_saved else R.string.action_save),
-            onClick = { onSetSaved(!isSaved) },
-            modifier = Modifier.weight(1f),
-        )
-        ToggleButton(
-            on = inMyDay,
-            enabled = !changing,
-            onIcon = Icons.Filled.WbSunny,
-            offIcon = Icons.Outlined.WbSunny,
-            label = stringResource(if (inMyDay) R.string.event_in_my_day else R.string.action_add_to_my_day),
-            onClick = { onSetInMyDay(!inMyDay) },
-            modifier = Modifier.weight(1f),
-        )
+    // Save
+    ToggleButton(
+        on = isSaved,
+        enabled = !changing,
+        onIcon = Icons.Filled.Bookmark,
+        offIcon = Icons.Outlined.BookmarkBorder,
+        label = stringResource(if (isSaved) R.string.event_saved else R.string.action_save),
+        onClick = { onSetSaved(!isSaved) },
+        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+    )
+
+    // The Day Plan: the days it's planned for, and a button to add another
+    plans.forEach { planned -> PlannedDayRow(planned.day, enabled = !changing, onRemove = { onRemovePlan(planned) }) }
+    plannableDays(event)?.let { days ->
+        // Once a one-day event is in, there's no other day to add
+        val isOneDay = days.start == days.endInclusive
+        if (!(isOneDay && plans.any { it.day == days.start })) {
+            DetailRow(
+                Icons.Outlined.WbSunny,
+                stringResource(if (plans.isEmpty()) R.string.action_add_to_day_plan else R.string.action_add_another_day),
+                onClick = { onAddToDayPlan(days) },
+                enabled = !changing,
+            )
+        }
     }
     if (!signedIn) Footnote(stringResource(R.string.event_log_in_to_save), Modifier.padding(top = 4.dp))
 
@@ -154,7 +193,8 @@ private fun EventDetailsContent(
         })
     }
     DetailRow(Icons.Outlined.EditCalendar, stringResource(R.string.action_add_to_calendar), onClick = {
-        ExternalLinks.addToCalendar(context, event, venue, plannedDay)
+        // The planned day if there is one, else the day being looked at
+        ExternalLinks.addToCalendar(context, event, venue, plans.firstOrNull()?.day ?: dateShown)
     })
     val shareSummary = stringResource(R.string.event_share_summary, event.title, venue.name, formatter.dates(event))
     DetailRow(Icons.Outlined.Share, stringResource(R.string.action_share), onClick = {
@@ -176,7 +216,7 @@ private fun HeaderLine(icon: ImageVector, text: String) {
     }
 }
 
-/** Tonal when on (saved, in My Day), outlined when off */
+/** Tonal when on (saved), outlined when off */
 @Composable
 private fun ToggleButton(
     on: Boolean,

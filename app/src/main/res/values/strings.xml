@@ -5,7 +5,7 @@
     <!-- Tabs -->
     <string name="tab_explore">Explore</string>
     <string name="tab_search">Search</string>
-    <string name="tab_my_day">My Day</string>
+    <string name="tab_day_plan">Day Plan</string>
     <string name="tab_account">Account</string>
 
     <!-- Common actions -->
@@ -50,12 +50,12 @@
     <string name="section_getting_there">Getting there</string>
     <string name="section_upcoming_events">Upcoming events</string>
     <string name="section_venue">Venue</string>
-    <string name="venue_in_my_day">In My Day: %1$s</string>
+    <string name="in_day_plan">In Day Plan: %1$s</string>
     <string name="venue_log_in_to_plan">Log in to plan your day.</string>
     <string name="venue_no_events">No events listed yet. Check the venue\'s website.</string>
-    <string name="action_add_to_my_day">Add to My Day</string>
+    <string name="action_add_to_day_plan">Add to Day Plan</string>
     <string name="action_add_another_day">Add to another day</string>
-    <string name="action_remove_from_my_day">Take out of My Day</string>
+    <string name="action_remove_from_day_plan">Remove from Day Plan</string>
     <string name="action_visit_website">Visit website</string>
     <string name="action_walking_directions">Walking directions</string>
     <string name="walk_summary">%1$d min walk · %2$s</string>
@@ -73,7 +73,6 @@
     <!-- Event -->
     <string name="action_save">Save</string>
     <string name="event_saved">Saved</string>
-    <string name="event_in_my_day">In My Day</string>
     <string name="event_log_in_to_save">Log in to save events and plan your day. We\'ll email you before saved events end.</string>
     <string name="action_event_website">Event website</string>
     <string name="action_add_to_calendar">Add to calendar</string>
@@ -89,15 +88,15 @@
     <string name="search_no_results">No results for “%1$s”</string>
     <string name="search_no_results_hint">Check the spelling or try another word.</string>
 
-    <!-- My Day and saved events -->
+    <!-- Day Plan and saved events -->
     <string name="saved_title">Saved</string>
     <string name="saved_signed_out_title">Save events for later</string>
-    <string name="saved_signed_out_message">Log in to save events, plan your day and get a reminder before they end.</string>
+    <string name="saved_signed_out_message">Log in to save events, plan your days and get a reminder before events end.</string>
     <string name="saved_load_failed">Couldn\'t load your events</string>
     <string name="saved_empty_title">No saved events</string>
     <string name="saved_empty_message">Open an event and tap Save.</string>
-    <string name="my_day_empty_title">Nothing planned yet</string>
-    <string name="my_day_empty_message">Open an event or venue and tap Add to My Day.</string>
+    <string name="day_plan_empty_title">Nothing planned yet</string>
+    <string name="day_plan_empty_message">Open an event or venue and tap Add to Day Plan.</string>
     <string name="action_unsave">Remove from saved</string>
 
     <!-- Logging in and accounts -->
@@ -178,7 +177,7 @@
 
     <!-- Deleting the account -->
     <string name="delete_account_title">Delete account</string>
-    <string name="delete_account_warning">This permanently deletes your account, interests, saved events and My Day, and logs you out on every device. It can\'t be undone.</string>
+    <string name="delete_account_warning">This permanently deletes your account, interests, saved events and Day Plan, and logs you out on every device. It can\'t be undone.</string>
     <string name="delete_with_password">Password</string>
     <string name="delete_with_code">Emailed code</string>
     <string name="delete_with_code_help">Use an emailed code if you log in with Google or a passkey.</string>

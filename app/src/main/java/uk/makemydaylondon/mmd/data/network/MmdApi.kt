@@ -24,7 +24,9 @@ import uk.makemydaylondon.mmd.data.model.Passkey
 import uk.makemydaylondon.mmd.data.model.PasskeyChallenge
 import uk.makemydaylondon.mmd.data.model.PasskeyLoginRequest
 import uk.makemydaylondon.mmd.data.model.PasskeyRegisterRequest
+import uk.makemydaylondon.mmd.data.model.PlanEventRequest
 import uk.makemydaylondon.mmd.data.model.PlanVisitRequest
+import uk.makemydaylondon.mmd.data.model.PlannedEvent
 import uk.makemydaylondon.mmd.data.model.PlannedVenue
 import uk.makemydaylondon.mmd.data.model.Profile
 import uk.makemydaylondon.mmd.data.model.RegisterRequest
@@ -144,7 +146,6 @@ interface MmdApi {
 
     @GET("me/saved-events")
     suspend fun savedEvents(
-        @Query("my_day") myDayOnly: Int? = null,
         @Query("include_past") includePast: Int? = null,
     ): DataEnvelope<List<SavedEvent>>
 
@@ -154,11 +155,16 @@ interface MmdApi {
     @DELETE("me/saved-events/{eventId}")
     suspend fun unsaveEvent(@Path("eventId") eventId: Int)
 
-    @PUT("me/saved-events/{eventId}/my-day")
-    suspend fun addToMyDay(@Path("eventId") eventId: Int): DataEnvelope<SavedEvent>
+    /** Events in the Day Plan from today onwards, by day then start time */
+    @GET("me/planned-events")
+    suspend fun plannedEvents(): DataEnvelope<List<PlannedEvent>>
 
-    @DELETE("me/saved-events/{eventId}/my-day")
-    suspend fun removeFromMyDay(@Path("eventId") eventId: Int): DataEnvelope<SavedEvent>
+    /** [PlanEventRequest.day] must be a day the event is on. Saves the event too. */
+    @POST("me/planned-events")
+    suspend fun planEvent(@Body body: PlanEventRequest): DataEnvelope<PlannedEvent>
+
+    @DELETE("me/planned-events/{id}")
+    suspend fun removePlannedEvent(@Path("id") id: Int)
 
     @GET("me/planned-venues")
     suspend fun plannedVenues(): DataEnvelope<List<PlannedVenue>>

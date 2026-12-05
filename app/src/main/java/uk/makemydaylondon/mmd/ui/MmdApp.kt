@@ -69,7 +69,7 @@ import uk.makemydaylondon.mmd.ui.explore.ExploreScreen
 import uk.makemydaylondon.mmd.ui.info.ContactScreen
 import uk.makemydaylondon.mmd.ui.info.InfoScreen
 import uk.makemydaylondon.mmd.ui.info.WelcomeScreen
-import uk.makemydaylondon.mmd.ui.myday.MyDayScreen
+import uk.makemydaylondon.mmd.ui.dayplan.DayPlanScreen
 import uk.makemydaylondon.mmd.ui.search.SearchScreen
 import uk.makemydaylondon.mmd.ui.venue.VenueScreen
 
@@ -84,7 +84,7 @@ private enum class TopLevel(
 ) {
     Explore(ExploreRoute, ExploreRoute::class, R.string.tab_explore, Icons.Filled.Explore, Icons.Outlined.Explore),
     Search(SearchRoute, SearchRoute::class, R.string.tab_search, Icons.Filled.Search, Icons.Outlined.Search, hasListPane = true),
-    MyDay(SavedRoute, SavedRoute::class, R.string.tab_my_day, Icons.Filled.WbSunny, Icons.Outlined.WbSunny, hasListPane = true),
+    DayPlan(SavedRoute, SavedRoute::class, R.string.tab_day_plan, Icons.Filled.WbSunny, Icons.Outlined.WbSunny, hasListPane = true),
     Account(AccountRoute, AccountRoute::class, R.string.tab_account, Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle),
     ;
 
@@ -221,7 +221,7 @@ private fun ListPane(tab: TopLevel, navController: NavHostController, nav: AppNa
                         onOpenStation = { nav.openBeside(tab, NearbyRoute(it.name, it.latitude, it.longitude)) },
                         selection = selection,
                     )
-                    TopLevel.MyDay -> MyDayScreen(
+                    TopLevel.DayPlan -> DayPlanScreen(
                         onOpenEvent = { venueId, eventId -> nav.openBeside(tab, EventRoute(venueId, eventId)) },
                         onOpenVenue = { nav.openBeside(tab, VenueRoute(it)) },
                         onLogIn = nav::logIn,
@@ -264,7 +264,7 @@ private fun MmdNavHost(navController: NavHostController, nav: AppNavigation, two
     )
 
     NavHost(navController, startDestination = ExploreRoute, modifier = modifier) {
-        // Tabs. In two-pane mode the list pane shows Search and My Day, and
+        // Tabs. In two-pane mode the list pane shows Search and the Day Plan, and
         // this side waits for something to be chosen.
         composable<ExploreRoute> {
             ExploreScreen(onOpenVenue = nav::openVenue, onOpenInfo = { navController.navigate(InfoRoute) })
@@ -284,7 +284,7 @@ private fun MmdNavHost(navController: NavHostController, nav: AppNavigation, two
             if (twoPane) {
                 DetailPlaceholder()
             } else {
-                MyDayScreen(
+                DayPlanScreen(
                     onOpenEvent = { venueId, eventId -> nav.openEvent(venueId, eventId) },
                     onOpenVenue = { nav.openVenue(it) },
                     onLogIn = nav::logIn,

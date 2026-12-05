@@ -40,7 +40,9 @@ import kotlinx.serialization.json.JsonObject
 
 @Serializable data class DeleteAccountRequest(val password: String? = null, val code: String? = null)
 
-@Serializable data class SaveEventRequest(val eventId: Int, val inMyDay: Boolean? = null)
+@Serializable data class SaveEventRequest(val eventId: Int)
+
+@Serializable data class PlanEventRequest(val eventId: Int, val day: LocalDate)
 
 @Serializable data class PlanVisitRequest(val venueId: Int, val day: LocalDate)
 

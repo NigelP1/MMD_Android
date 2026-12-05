@@ -66,7 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.makemydaylondon.mmd.R
 import uk.makemydaylondon.mmd.data.model.Facilities
 import uk.makemydaylondon.mmd.data.model.Venue
-import uk.makemydaylondon.mmd.data.repository.MyDayState
+import uk.makemydaylondon.mmd.data.repository.DayPlanState
 import uk.makemydaylondon.mmd.ui.common.ActionErrorDialog
 import uk.makemydaylondon.mmd.ui.common.CenteredProgress
 import uk.makemydaylondon.mmd.ui.common.DayPickerDialog
@@ -77,6 +77,7 @@ import uk.makemydaylondon.mmd.ui.common.ExternalLinks
 import uk.makemydaylondon.mmd.ui.common.Footnote
 import uk.makemydaylondon.mmd.ui.common.LoadState
 import uk.makemydaylondon.mmd.ui.common.MmdScaffold
+import uk.makemydaylondon.mmd.ui.common.PlannedDayRow
 import uk.makemydaylondon.mmd.ui.common.ReadableWidth
 import uk.makemydaylondon.mmd.ui.common.SectionHeader
 import uk.makemydaylondon.mmd.ui.common.VenueBadge
@@ -85,7 +86,7 @@ import uk.makemydaylondon.mmd.ui.common.WalkingDirectionsRow
 import uk.makemydaylondon.mmd.ui.common.rememberFormatter
 import uk.makemydaylondon.mmd.ui.common.relativeDay
 
-/** A venue: opening status, facilities, My Day, website, how to get there, Instagram, description and upcoming events. */
+/** A venue: opening status, facilities, the Day Plan, website, how to get there, Instagram, description and upcoming events. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VenueScreen(
@@ -96,7 +97,7 @@ fun VenueScreen(
     viewModel: VenueViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val myDay by viewModel.myDay.collectAsStateWithLifecycle()
+    val dayPlan by viewModel.dayPlan.collectAsStateWithLifecycle()
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val actionError by viewModel.actionError.collectAsStateWithLifecycle()
     var pickingDay by rememberSaveable { mutableStateOf(false) }
@@ -131,9 +132,9 @@ fun VenueScreen(
                         LazyColumn(Modifier.widthIn(max = ReadableWidth).fillMaxWidth()) {
                             venueDetails(
                                 venue = s.value,
-                                myDay = myDay,
+                                dayPlan = dayPlan,
                                 signedIn = signedIn,
-                                onAddToMyDay = { if (signedIn) pickingDay = true else onLogIn() },
+                                onAddToDayPlan = { if (signedIn) pickingDay = true else onLogIn() },
                                 onRemovePlan = viewModel::removePlan,
                                 onOpenEvent = { onOpenEvent(s.value.id, it) },
                                 onShowMap = onShowMap,
@@ -197,36 +198,27 @@ private val MinPeekHeight = 140.dp
 
 private fun LazyListScope.venueDetails(
     venue: Venue,
-    myDay: MyDayState,
+    dayPlan: DayPlanState,
     signedIn: Boolean,
-    onAddToMyDay: () -> Unit,
+    onAddToDayPlan: () -> Unit,
     onRemovePlan: (uk.makemydaylondon.mmd.data.model.PlannedVenue) -> Unit,
     onOpenEvent: (Int) -> Unit,
     onShowMap: () -> Unit,
 ) {
     item(key = "header") { Header(venue) }
 
-    // My Day: the days this venue is planned for, and a button to add another
-    item(key = "myday-divider") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
-    val plans = myDay.plansForVenue(venue.id)
-    val changing = venue.id in myDay.changingVenues
+    // The Day Plan: the days this venue is planned for, and a button to add another
+    item(key = "dayplan-divider") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+    val plans = dayPlan.plansForVenue(venue.id)
+    val changing = venue.id in dayPlan.changingVenues
     items(plans, key = { "plan-${it.id}" }) { planned ->
-        val formatter = rememberFormatter()
-        ListItem(
-            leadingContent = { Icon(Icons.Filled.WbSunny, contentDescription = null, tint = MaterialTheme.colorScheme.secondary) },
-            headlineContent = { Text(stringResource(R.string.venue_in_my_day, formatter.relativeDay(planned.day))) },
-            trailingContent = {
-                IconButton(onClick = { onRemovePlan(planned) }, enabled = !changing) {
-                    Icon(Icons.Outlined.RemoveCircleOutline, contentDescription = stringResource(R.string.action_remove_from_my_day))
-                }
-            },
-        )
+        PlannedDayRow(planned.day, enabled = !changing, onRemove = { onRemovePlan(planned) })
     }
-    item(key = "myday-add") {
+    item(key = "dayplan-add") {
         DetailRow(
             Icons.Outlined.WbSunny,
-            stringResource(if (plans.isEmpty()) R.string.action_add_to_my_day else R.string.action_add_another_day),
-            onClick = onAddToMyDay,
+            stringResource(if (plans.isEmpty()) R.string.action_add_to_day_plan else R.string.action_add_another_day),
+            onClick = onAddToDayPlan,
             enabled = !changing,
         )
         if (!signedIn) Footnote(stringResource(R.string.venue_log_in_to_plan))

@@ -1,4 +1,4 @@
-package uk.makemydaylondon.mmd.ui.myday
+package uk.makemydaylondon.mmd.ui.dayplan
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,24 +13,25 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uk.makemydaylondon.mmd.data.model.London
+import uk.makemydaylondon.mmd.data.model.PlannedEvent
 import uk.makemydaylondon.mmd.data.model.PlannedVenue
 import uk.makemydaylondon.mmd.data.model.SavedEvent
 import uk.makemydaylondon.mmd.data.network.ApiException
-import uk.makemydaylondon.mmd.data.repository.MyDayState
-import uk.makemydaylondon.mmd.data.repository.MyDayStore
+import uk.makemydaylondon.mmd.data.repository.DayPlanState
+import uk.makemydaylondon.mmd.data.repository.DayPlanStore
 import uk.makemydaylondon.mmd.data.session.SessionManager
 import uk.makemydaylondon.mmd.data.session.SessionState
 
-/** One day in My Day: the saved events on then and the venues planned for it */
-data class MyDayGroup(val day: LocalDate, val events: List<SavedEvent>, val venues: List<PlannedVenue>)
+/** One day in the Day Plan: the events planned then and the venues to visit */
+data class DayPlanGroup(val day: LocalDate, val events: List<PlannedEvent>, val venues: List<PlannedVenue>)
 
 @HiltViewModel
-class MyDayViewModel @Inject constructor(
-    private val store: MyDayStore,
+class DayPlanViewModel @Inject constructor(
+    private val store: DayPlanStore,
     session: SessionManager,
 ) : ViewModel() {
 
-    val state: StateFlow<MyDayState> = store.state
+    val state: StateFlow<DayPlanState> = store.state
 
     val signedIn: StateFlow<Boolean?> = session.state
         .map { if (it == SessionState.Loading) null else it is SessionState.SignedIn }
@@ -56,7 +57,7 @@ class MyDayViewModel @Inject constructor(
 
     fun unsave(saved: SavedEvent) = change { store.setSaved(false, saved.eventId) }
 
-    fun setInMyDay(saved: SavedEvent, inMyDay: Boolean) = change { store.setInMyDay(inMyDay, saved.eventId) }
+    fun removePlan(planned: PlannedEvent) = change { store.removePlan(planned) }
 
     fun removePlan(planned: PlannedVenue) = change { store.removePlan(planned) }
 
@@ -75,17 +76,12 @@ class MyDayViewModel @Inject constructor(
     }
 
     companion object {
-        /**
-         * My Day grouped by day, from today onwards. A multi-day event appears
-         * on its first day from today, so a long exhibition doesn't fill
-         * every day.
-         */
-        fun group(myDay: List<SavedEvent>, venues: List<PlannedVenue>, today: LocalDate = London.today()): List<MyDayGroup> {
-            fun dayOf(saved: SavedEvent): LocalDate? = saved.event?.startsOn?.let { maxOf(it, today) }
-            val eventsByDay = myDay.filter { dayOf(it) != null }.groupBy { dayOf(it)!! }
+        /** The Day Plan grouped by planned day, from today onwards */
+        fun group(events: List<PlannedEvent>, venues: List<PlannedVenue>, today: LocalDate = London.today()): List<DayPlanGroup> {
+            val eventsByDay = events.filter { it.day >= today }.groupBy { it.day }
             val venuesByDay = venues.filter { it.day >= today && it.venue != null }.groupBy { it.day }
             return (eventsByDay.keys + venuesByDay.keys).sorted().map { day ->
-                MyDayGroup(day, eventsByDay[day].orEmpty(), venuesByDay[day].orEmpty())
+                DayPlanGroup(day, eventsByDay[day].orEmpty(), venuesByDay[day].orEmpty())
             }
         }
     }

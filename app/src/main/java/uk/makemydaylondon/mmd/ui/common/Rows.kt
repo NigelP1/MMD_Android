@@ -25,6 +25,12 @@ import uk.makemydaylondon.mmd.R
 import uk.makemydaylondon.mmd.data.model.Event
 import uk.makemydaylondon.mmd.data.model.Opening
 import uk.makemydaylondon.mmd.data.model.Venue
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material3.IconButton
+import java.time.LocalDate
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material.icons.Icons
 
 /** The venue or event showing beside a list on a wide screen, highlighted in the list */
 data class DetailSelection(val venueId: Int? = null, val eventId: Int? = null)
@@ -133,5 +139,25 @@ fun Footnote(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+}
+
+/**
+ * "In Day Plan: Sat 12 Dec", with a button to take it out. Blue like the
+ * Add to Day Plan button it replaces.
+ */
+@Composable
+fun PlannedDayRow(day: LocalDate, enabled: Boolean, onRemove: () -> Unit) {
+    val formatter = rememberFormatter()
+    ListItem(
+        leadingContent = { Icon(Icons.Filled.WbSunny, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        headlineContent = {
+            Text(stringResource(R.string.in_day_plan, formatter.relativeDay(day)), color = MaterialTheme.colorScheme.primary)
+        },
+        trailingContent = {
+            IconButton(onClick = onRemove, enabled = enabled) {
+                Icon(Icons.Outlined.RemoveCircleOutline, contentDescription = stringResource(R.string.action_remove_from_day_plan))
+            }
+        },
     )
 }

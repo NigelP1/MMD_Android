@@ -1,4 +1,4 @@
-package uk.makemydaylondon.mmd.ui.myday
+package uk.makemydaylondon.mmd.ui.dayplan
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,9 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import uk.makemydaylondon.mmd.R
+import uk.makemydaylondon.mmd.data.model.PlannedEvent
 import uk.makemydaylondon.mmd.data.model.PlannedVenue
 import uk.makemydaylondon.mmd.data.model.SavedEvent
-import uk.makemydaylondon.mmd.data.repository.MyDayState
+import uk.makemydaylondon.mmd.data.repository.DayPlanState
 import uk.makemydaylondon.mmd.ui.common.ActionErrorDialog
 import uk.makemydaylondon.mmd.ui.common.CenteredProgress
 import uk.makemydaylondon.mmd.ui.common.DetailSelection
@@ -60,25 +61,25 @@ import uk.makemydaylondon.mmd.ui.common.selectableRowColors
 import uk.makemydaylondon.mmd.ui.common.relativeDay
 import uk.makemydaylondon.mmd.ui.common.userMessage
 
-private enum class MyDayTab { MyDay, Saved }
+private enum class DayPlanTab { DayPlan, Saved }
 
-/** My Day (saved events and venues planned, by day) and the full list of saved events. */
+/** The Day Plan (events and venues planned, by day) and the list of saved events. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyDayScreen(
+fun DayPlanScreen(
     onOpenEvent: (venueId: Int, eventId: Int) -> Unit,
     onOpenVenue: (Int) -> Unit,
     onLogIn: () -> Unit,
     selection: DetailSelection? = null,
-    viewModel: MyDayViewModel = hiltViewModel(),
+    viewModel: DayPlanViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val signedIn by viewModel.signedIn.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val actionError by viewModel.actionError.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(MyDayTab.MyDay) }
+    var tab by rememberSaveable { mutableStateOf(DayPlanTab.DayPlan) }
 
-    MmdScaffold(stringResource(if (tab == MyDayTab.MyDay) R.string.tab_my_day else R.string.saved_title), onBack = null) { modifier ->
+    MmdScaffold(stringResource(if (tab == DayPlanTab.DayPlan) R.string.tab_day_plan else R.string.saved_title), onBack = null) { modifier ->
         when (signedIn) {
             null -> CenteredProgress(modifier)
             false -> Box(modifier, contentAlignment = Alignment.TopCenter) {
@@ -93,13 +94,13 @@ fun MyDayScreen(
                     LazyColumn(Modifier.widthIn(max = ReadableWidth).fillMaxWidth()) {
                         item(key = "tabs") {
                             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(16.dp)) {
-                                MyDayTab.entries.forEach { option ->
+                                DayPlanTab.entries.forEach { option ->
                                     SegmentedButton(
                                         selected = tab == option,
                                         onClick = { tab = option },
-                                        shape = SegmentedButtonDefaults.itemShape(option.ordinal, MyDayTab.entries.size),
+                                        shape = SegmentedButtonDefaults.itemShape(option.ordinal, DayPlanTab.entries.size),
                                     ) {
-                                        Text(stringResource(if (option == MyDayTab.MyDay) R.string.tab_my_day else R.string.saved_title))
+                                        Text(stringResource(if (option == DayPlanTab.DayPlan) R.string.tab_day_plan else R.string.saved_title))
                                     }
                                 }
                             }
@@ -121,46 +122,46 @@ fun MyDayScreen(
 }
 
 private fun LazyListScope.content(
-    state: MyDayState,
-    tab: MyDayTab,
-    viewModel: MyDayViewModel,
+    state: DayPlanState,
+    tab: DayPlanTab,
+    viewModel: DayPlanViewModel,
     onOpenEvent: (Int, Int) -> Unit,
     onOpenVenue: (Int) -> Unit,
     selection: DetailSelection?,
 ) {
-    val shown = if (tab == MyDayTab.MyDay) state.myDay else state.events
-    val venues = if (tab == MyDayTab.MyDay) state.plannedVenues else emptyList()
     val loadError = state.error
+    val isEmpty = if (tab == DayPlanTab.DayPlan) state.plannedEvents.isEmpty() && state.plannedVenues.isEmpty() else state.events.isEmpty()
 
     when {
-        loadError != null && state.events.isEmpty() && state.plannedVenues.isEmpty() -> item(key = "error") {
+        loadError != null && state.isEmpty -> item(key = "error") {
             EmptyState(Icons.Outlined.CloudOff, stringResource(R.string.saved_load_failed), loadError.userMessage()) {
                 Button(onClick = viewModel::retry) { Text(stringResource(R.string.action_try_again)) }
             }
         }
-        shown.isEmpty() && venues.isEmpty() -> item(key = "empty") {
+        isEmpty -> item(key = "empty") {
             if (state.isLoading) {
                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            } else if (tab == MyDayTab.MyDay) {
-                EmptyState(Icons.Outlined.WbSunny, stringResource(R.string.my_day_empty_title), stringResource(R.string.my_day_empty_message))
+            } else if (tab == DayPlanTab.DayPlan) {
+                EmptyState(Icons.Outlined.WbSunny, stringResource(R.string.day_plan_empty_title), stringResource(R.string.day_plan_empty_message))
             } else {
                 EmptyState(Icons.Outlined.BookmarkBorder, stringResource(R.string.saved_empty_title), stringResource(R.string.saved_empty_message))
             }
         }
-        tab == MyDayTab.MyDay -> MyDayViewModel.group(shown, venues).forEach { group ->
+        // One section per day: events planned then, and venues to visit
+        tab == DayPlanTab.DayPlan -> DayPlanViewModel.group(state.plannedEvents, state.plannedVenues).forEach { group ->
             item(key = "day-${group.day}") {
                 val formatter = rememberFormatter()
                 SectionHeader(formatter.relativeDay(group.day))
             }
-            items(group.events, key = { "e-${group.day}-${it.eventId}" }) { saved ->
-                SavedEventRow(saved, showsMyDayBadge = false, viewModel, onOpenEvent, selection)
+            items(group.events, key = { "e-${it.id}" }) { planned ->
+                PlannedEventRow(planned, viewModel, onOpenEvent, selection)
             }
             items(group.venues, key = { "v-${it.id}" }) { planned ->
                 PlannedVenueRow(planned, viewModel, onOpenVenue, selection)
             }
         }
-        else -> items(shown, key = { "s-${it.eventId}" }) { saved ->
-            SavedEventRow(saved, showsMyDayBadge = true, viewModel, onOpenEvent, selection)
+        else -> items(state.events, key = { "s-${it.eventId}" }) { saved ->
+            SavedEventRow(saved, isPlanned = state.isPlanned(saved.eventId), viewModel, onOpenEvent, selection)
         }
     }
 }
@@ -168,8 +169,8 @@ private fun LazyListScope.content(
 @Composable
 private fun SavedEventRow(
     saved: SavedEvent,
-    showsMyDayBadge: Boolean,
-    viewModel: MyDayViewModel,
+    isPlanned: Boolean,
+    viewModel: DayPlanViewModel,
     onOpenEvent: (Int, Int) -> Unit,
     selection: DetailSelection?,
 ) {
@@ -182,25 +183,39 @@ private fun SavedEventRow(
         selected = selection?.eventId == event.id,
         trailing = {
             Column(horizontalAlignment = Alignment.End) {
-                if (showsMyDayBadge && saved.inMyDay) {
-                    Badge(containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text(stringResource(R.string.tab_my_day)) }
+                if (isPlanned) {
+                    Badge(containerColor = MaterialTheme.colorScheme.secondaryContainer) { Text(stringResource(R.string.tab_day_plan)) }
                 }
-                RowMenu(
-                    event.title,
-                    listOf(
-                        stringResource(if (saved.inMyDay) R.string.action_remove_from_my_day else R.string.action_add_to_my_day) to {
-                            viewModel.setInMyDay(saved, !saved.inMyDay)
-                        },
-                        stringResource(R.string.action_unsave) to { viewModel.unsave(saved) },
-                    ),
-                )
+                RowMenu(event.title, listOf(stringResource(R.string.action_unsave) to { viewModel.unsave(saved) }))
             }
         },
     )
 }
 
 @Composable
-private fun PlannedVenueRow(planned: PlannedVenue, viewModel: MyDayViewModel, onOpenVenue: (Int) -> Unit, selection: DetailSelection?) {
+private fun PlannedEventRow(
+    planned: PlannedEvent,
+    viewModel: DayPlanViewModel,
+    onOpenEvent: (Int, Int) -> Unit,
+    selection: DetailSelection?,
+) {
+    val venueId = planned.venue?.id
+    EventRow(
+        event = planned.event,
+        venueName = planned.venue?.name,
+        onClick = { if (venueId != null) onOpenEvent(venueId, planned.event.id) },
+        selected = selection?.eventId == planned.event.id,
+        trailing = {
+            RowMenu(
+                planned.event.title,
+                listOf(stringResource(R.string.action_remove_from_day_plan) to { viewModel.removePlan(planned) }),
+            )
+        },
+    )
+}
+
+@Composable
+private fun PlannedVenueRow(planned: PlannedVenue, viewModel: DayPlanViewModel, onOpenVenue: (Int) -> Unit, selection: DetailSelection?) {
     val venue = planned.venue ?: return
     val selected = selection?.eventId == null && selection?.venueId == venue.id
     ListItem(
@@ -210,7 +225,7 @@ private fun PlannedVenueRow(planned: PlannedVenue, viewModel: MyDayViewModel, on
         headlineContent = { Text(venue.name) },
         supportingContent = { venue.type?.let { Text(it.name.replaceFirstChar(Char::titlecase)) } },
         trailingContent = {
-            RowMenu(venue.name, listOf(stringResource(R.string.action_remove_from_my_day) to { viewModel.removePlan(planned) }))
+            RowMenu(venue.name, listOf(stringResource(R.string.action_remove_from_day_plan) to { viewModel.removePlan(planned) }))
         },
     )
 }

@@ -37,7 +37,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
+import uk.makemydaylondon.mmd.ui.common.ExternalLinks
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -104,6 +107,20 @@ private enum class TopLevel(
 @Composable
 fun MmdApp(appViewModel: AppViewModel = hiltViewModel()) {
     val showWelcome by appViewModel.showWelcome.collectAsStateWithLifecycle()
+    // The news page, once each time it's updated: checked at launch and whenever the app comes back
+    val context = LocalContext.current
+    val newsToShow by appViewModel.newsToShow.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(appViewModel) {
+        appViewModel.checkForNews()
+        onPauseOrDispose {}
+    }
+    LaunchedEffect(newsToShow) {
+        newsToShow?.let { news ->
+            ExternalLinks.openWebPage(context, news.url)
+            appViewModel.newsShown()
+        }
+    }
+
     when (showWelcome) {
         null -> return
         true -> {

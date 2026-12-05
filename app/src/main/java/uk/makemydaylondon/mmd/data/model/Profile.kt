@@ -3,6 +3,8 @@
 package uk.makemydaylondon.mmd.data.model
 
 import java.time.LocalDate
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -29,14 +31,21 @@ enum class Interest {
     val serialName: String get() = serializer().descriptor.getElementName(ordinal)
 }
 
-/** GET/PUT /me/profile */
+/**
+ * GET/PUT /me/profile. Every field is always sent: the server leaves out
+ * fields unchanged, and the JSON settings skip values equal to their
+ * default, so without this, switching a setting back to its default (off,
+ * or no interests) wouldn't be saved.
+ */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class Profile(
+    @EncodeDefault
     @Serializable(with = InterestSetSerializer::class)
     val interests: Set<Interest> = emptySet(),
-    val onlyMyInterests: Boolean = false,
-    val emailNewEvents: Boolean = false,
-    val emailEndingReminders: Boolean = false,
+    @EncodeDefault val onlyMyInterests: Boolean = false,
+    @EncodeDefault val emailNewEvents: Boolean = false,
+    @EncodeDefault val emailEndingReminders: Boolean = false,
 )
 
 /** Drops interests this version of the app doesn't know about, instead of failing. */

@@ -101,6 +101,14 @@ class ModelDecodingTest {
     }
 
     @Test
+    fun profileSendsSettingsSwitchedBackToTheirDefaults() {
+        val json = MmdJson.encodeToString(Profile.serializer(), Profile())
+        assertThat(json).isEqualTo(
+            """{"interests":[],"only_my_interests":false,"email_new_events":false,"email_ending_reminders":false}""",
+        )
+    }
+
+    @Test
     fun savedEventWhoseEventWasRemoved() {
         val saved = MmdJson.decodeFromString<SavedEvent>(
             """{"event_id":5,"in_my_day":true,"saved_at":"2026-11-01T10:00:00+00:00","event":null,"venue":null}""",

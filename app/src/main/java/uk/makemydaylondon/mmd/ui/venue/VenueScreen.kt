@@ -81,7 +81,7 @@ import uk.makemydaylondon.mmd.ui.common.WalkingDirectionsRow
 import uk.makemydaylondon.mmd.ui.common.rememberFormatter
 import uk.makemydaylondon.mmd.ui.common.relativeDay
 
-/** A venue: opening status, facilities, My Day, how to get there, description, website and upcoming events. */
+/** A venue: opening status, facilities, My Day, website, how to get there, description and upcoming events. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VenueScreen(
@@ -228,21 +228,21 @@ private fun LazyListScope.venueDetails(
         if (!signedIn) Footnote(stringResource(R.string.venue_log_in_to_plan))
     }
 
-    item(key = "getting-there") { GettingThere(venue, onShowMap) }
-
-    venue.description?.takeIf { it.isNotBlank() }?.let { description ->
-        item(key = "about") {
-            SectionHeader(stringResource(R.string.section_about))
-            Text(description, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-        }
-    }
-
     venue.website?.let { website ->
         item(key = "website") {
             val context = LocalContext.current
             DetailRow(Icons.Outlined.Language, stringResource(R.string.action_visit_website), onClick = {
                 ExternalLinks.openWebPage(context, website)
             })
+        }
+    }
+
+    item(key = "getting-there") { GettingThere(venue, onShowMap) }
+
+    venue.description?.takeIf { it.isNotBlank() }?.let { description ->
+        item(key = "about") {
+            SectionHeader(stringResource(R.string.section_about))
+            Text(description, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         }
     }
 

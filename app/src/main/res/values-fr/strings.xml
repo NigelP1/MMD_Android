@@ -190,11 +190,9 @@
 
     <!-- Infos -->
     <string name="info_title">Infos</string>
-    <string name="info_news">Actualités</string>
-    <string name="info_about">À propos de MapMyDay</string>
+    <string name="info_news">Actualités et notifications</string>
     <string name="info_privacy">Confidentialité</string>
     <string name="info_disclaimer">Avertissement</string>
-    <string name="info_credits">Crédits</string>
     <string name="info_show_welcome">Afficher les conseils de bienvenue</string>
     <string name="info_version">MapMyDay %1$s</string>
 

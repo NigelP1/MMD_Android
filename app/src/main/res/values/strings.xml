@@ -191,11 +191,9 @@
 
     <!-- Info -->
     <string name="info_title">Info</string>
-    <string name="info_news">News</string>
-    <string name="info_about">About MapMyDay</string>
+    <string name="info_news">News and notifications</string>
     <string name="info_privacy">Privacy</string>
     <string name="info_disclaimer">Disclaimer</string>
-    <string name="info_credits">Credits</string>
     <string name="info_show_welcome">Show welcome tips</string>
     <string name="info_version">MapMyDay %1$s</string>
 

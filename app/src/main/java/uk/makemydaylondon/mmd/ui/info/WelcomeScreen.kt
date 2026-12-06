@@ -1,5 +1,6 @@
 package uk.makemydaylondon.mmd.ui.info
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +50,10 @@ import kotlinx.coroutines.launch
 import uk.makemydaylondon.mmd.R
 import uk.makemydaylondon.mmd.ui.common.ReadableWidth
 
-private data class Tip(val icon: ImageVector, @StringRes val text: Int)
+/** A tip with a Material [icon] (tinted), or a brand [logo] drawable (left in the text colour, as brands require) */
+private data class Tip(val icon: ImageVector?, @StringRes val text: Int, @DrawableRes val logo: Int? = null) {
+    constructor(@DrawableRes logo: Int, @StringRes text: Int) : this(null, text, logo)
+}
 private data class Page(@StringRes val title: Int, @StringRes val intro: Int, val tips: List<Tip>)
 
 private val pages = listOf(
@@ -79,6 +84,7 @@ private val pages = listOf(
     Page(
         R.string.welcome4_title, R.string.welcome4_intro,
         listOf(
+            Tip(R.drawable.ic_apple, R.string.welcome4_sign_in),
             Tip(Icons.Outlined.AccountCircle, R.string.welcome4_tip1),
             Tip(Icons.Outlined.FilterList, R.string.welcome4_tip2),
             Tip(Icons.Outlined.Email, R.string.welcome4_tip3),
@@ -124,7 +130,11 @@ private fun PageContent(page: Page) {
             Text(stringResource(page.intro), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             page.tips.forEach { tip ->
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Icon(tip.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                    val iconModifier = Modifier.size(28.dp)
+                    when {
+                        tip.logo != null -> Icon(painterResource(tip.logo), contentDescription = null, modifier = iconModifier.padding(2.dp))
+                        tip.icon != null -> Icon(tip.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = iconModifier)
+                    }
                     Text(stringResource(tip.text), style = MaterialTheme.typography.bodyLarge)
                 }
             }

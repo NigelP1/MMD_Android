@@ -240,6 +240,7 @@
     <string name="welcome3_tip3">Get walking directions on the map. Best when you\'re nearby.</string>
     <string name="welcome4_title">Set up your account</string>
     <string name="welcome4_intro">Build your profile to tailor the app to your interests.</string>
+    <string name="welcome4_sign_in">Sign in with Apple, Google or a passkey, or create an account with your email.</string>
     <string name="welcome4_tip1">Set up your interest profile.</string>
     <string name="welcome4_tip2">Decide whether to see all venues or just your profile.</string>
     <string name="welcome4_tip3">Set your email reminder preferences.</string>

@@ -239,6 +239,7 @@
     <string name="welcome3_tip3">Obtenez un itinéraire à pied sur la carte. Idéal lorsque vous êtes à proximité.</string>
     <string name="welcome4_title">Configurez votre compte</string>
     <string name="welcome4_intro">Créez votre profil pour adapter l’app à vos centres d’intérêt.</string>
+    <string name="welcome4_sign_in">Connectez-vous avec Apple, Google ou une clé d’accès, ou créez un compte avec votre e-mail.</string>
     <string name="welcome4_tip1">Définissez votre profil de centres d’intérêt.</string>
     <string name="welcome4_tip2">Choisissez de voir tous les lieux ou seulement ceux de votre profil.</string>
     <string name="welcome4_tip3">Réglez vos préférences de rappels par e-mail.</string>

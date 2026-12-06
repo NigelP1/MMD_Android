@@ -25,7 +25,7 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Search
@@ -68,7 +68,7 @@ private val pages = listOf(
     Page(
         R.string.welcome2_title, R.string.welcome2_intro,
         listOf(
-            Tip(Icons.Outlined.Explore, R.string.welcome2_tip1),
+            Tip(Icons.Outlined.NearMe, R.string.welcome2_tip1),
             Tip(Icons.Outlined.TouchApp, R.string.welcome2_tip2),
             Tip(Icons.Outlined.Search, R.string.welcome2_tip3),
         ),

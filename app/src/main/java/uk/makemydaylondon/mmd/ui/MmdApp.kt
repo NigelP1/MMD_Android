@@ -14,11 +14,11 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -34,6 +34,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
@@ -86,10 +88,15 @@ private enum class TopLevel(
     val icon: ImageVector,
     /** On wide screens the tab's list stays beside what's chosen from it */
     val hasListPane: Boolean = false,
+    /** What TalkBack reads, when the label alone doesn't say what's there */
+    @StringRes val description: Int? = null,
 ) {
     NearMe(ExploreRoute, ExploreRoute::class, R.string.tab_near_me, Icons.Filled.NearMe, Icons.Outlined.NearMe),
     Search(SearchRoute, SearchRoute::class, R.string.tab_search, Icons.Filled.Search, Icons.Outlined.Search, hasListPane = true),
-    DayPlan(SavedRoute, SavedRoute::class, R.string.tab_day_plan, Icons.Filled.WbSunny, Icons.Outlined.WbSunny, hasListPane = true),
+    DayPlan(
+        SavedRoute, SavedRoute::class, R.string.tab_my_london, Icons.Filled.Bookmark, Icons.Outlined.BookmarkBorder,
+        hasListPane = true, description = R.string.tab_my_london_description,
+    ),
     Account(AccountRoute, AccountRoute::class, R.string.tab_account, Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle),
     ;
 
@@ -164,7 +171,13 @@ fun MmdApp(appViewModel: AppViewModel = hiltViewModel()) {
                         }
                     },
                     icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
-                    label = { Text(stringResource(tab.label)) },
+                    label = {
+                        val description = tab.description?.let { stringResource(it) }
+                        Text(
+                            stringResource(tab.label),
+                            Modifier.semantics { if (description != null) contentDescription = description },
+                        )
+                    },
                 )
             }
         },

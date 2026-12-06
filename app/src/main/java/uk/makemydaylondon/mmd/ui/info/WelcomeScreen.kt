@@ -29,7 +29,6 @@ import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +71,7 @@ private val pages = listOf(
     Page(
         R.string.welcome3_title, R.string.welcome3_intro,
         listOf(
-            Tip(Icons.Outlined.WbSunny, R.string.welcome3_tip1),
+            Tip(Icons.Outlined.BookmarkBorder, R.string.welcome3_tip1),
             Tip(Icons.Outlined.EditCalendar, R.string.welcome3_tip2),
             Tip(Icons.AutoMirrored.Filled.DirectionsWalk, R.string.welcome3_tip3),
         ),

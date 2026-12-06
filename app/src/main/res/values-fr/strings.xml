@@ -4,6 +4,8 @@
     <string name="tab_near_me">À proximité</string>
     <string name="tab_search">Rechercher</string>
     <string name="tab_day_plan">Programme</string>
+    <string name="tab_my_london">Mon Londres</string>
+    <string name="tab_my_london_description">Mon Londres : Programme, Enregistrés et Favoris</string>
     <string name="tab_account">Compte</string>
 
     <!-- Actions courantes -->

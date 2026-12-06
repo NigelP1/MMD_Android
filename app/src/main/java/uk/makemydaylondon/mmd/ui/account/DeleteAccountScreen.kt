@@ -41,7 +41,7 @@ import uk.makemydaylondon.mmd.ui.common.SubmitButton
 /**
  * Deletes the account and everything in it (required by Google Play).
  * Confirmed with the password, or a code emailed to the account for people
- * who sign in with Google or a passkey.
+ * who sign in with Google, Apple or a passkey.
  */
 @HiltViewModel
 class DeleteAccountViewModel @Inject constructor(

@@ -5,6 +5,7 @@ import javax.inject.Singleton
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import uk.makemydaylondon.mmd.data.model.Account
+import uk.makemydaylondon.mmd.data.model.AppleSignInRequest
 import uk.makemydaylondon.mmd.data.model.DeleteAccountRequest
 import uk.makemydaylondon.mmd.data.model.ChangePasswordRequest
 import uk.makemydaylondon.mmd.data.model.EmailRequest
@@ -50,13 +51,31 @@ class AuthRepository @Inject constructor(
     suspend fun resetPassword(email: String, code: String, password: String): String =
         apiCall { api.resetPassword(ResetPasswordRequest(email.trim(), code.trim(), password)) }.message
 
-    /** [idToken] and the raw [nonce] given to Credential Manager's Google option */
     /** Returns the server's confirmation. The account's other devices are logged out. */
     suspend fun changePassword(current: String, new: String): String =
         apiCall { api.changePassword(ChangePasswordRequest(current, new)) }.message
 
+    /** [idToken] and the raw [nonce] given to Credential Manager's Google option */
     suspend fun signInWithGoogle(idToken: String, nonce: String): LoginResponse {
         val response = apiCall { api.googleSignIn(GoogleSignInRequest(idToken, nonce, DEVICE_NAME)) }
+        session.signIn(response)
+        return response
+    }
+
+    /**
+     * What Apple's web flow returned, and the raw [nonce] whose SHA-256 was
+     * sent to Apple. Apple only gives the name the first time.
+     */
+    suspend fun signInWithApple(
+        identityToken: String,
+        nonce: String,
+        authorizationCode: String?,
+        firstName: String?,
+        lastName: String?,
+    ): LoginResponse {
+        val response = apiCall {
+            api.appleSignIn(AppleSignInRequest(identityToken, nonce, authorizationCode, firstName, lastName, DEVICE_NAME))
+        }
         session.signIn(response)
         return response
     }

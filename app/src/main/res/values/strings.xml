@@ -105,6 +105,7 @@
     <string name="login_title">Log in</string>
     <string name="login_intro">Log in to save events, plan your day and get reminders.</string>
     <string name="action_continue_with_google">Continue with Google</string>
+    <string name="action_continue_with_apple">Continue with Apple</string>
     <string name="action_log_in_with_passkey">Log in with a passkey</string>
     <string name="passkey_none">There\'s no MapMyDay passkey on this device. Log in another way, then add one in Account › Passkeys.</string>
     <string name="passkey_failed">Passkeys aren\'t working right now. Please try again later.</string>
@@ -123,6 +124,7 @@
     <string name="login_or_email">or use your email</string>
     <string name="google_no_account">There\'s no Google account on this device. Add one in Settings, or log in with your email.</string>
     <string name="google_failed">Google sign-in didn\'t work. Please try again, or log in with your email.</string>
+    <string name="apple_failed">Sign in with Apple didn\'t work. Please try again, or log in with your email.</string>
     <string name="field_email">Email</string>
     <string name="field_password">Password</string>
     <string name="field_new_password">New password</string>

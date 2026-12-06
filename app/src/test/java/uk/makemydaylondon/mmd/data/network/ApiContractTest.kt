@@ -57,7 +57,7 @@ class ApiContractTest {
     @Test
     fun everyEndpointIsAvailableToTheApp() {
         assertWithMessage("Endpoints in openapi.json that MmdApi doesn't have yet")
-            .that(specOperations.keys - appOperations.keys - NOT_USED_ON_ANDROID).isEmpty()
+            .that(specOperations.keys - appOperations.keys).isEmpty()
     }
 
     @Test
@@ -106,9 +106,6 @@ class ApiContractTest {
 
     private companion object {
         val HTTP_METHODS = setOf("get", "post", "put", "patch", "delete")
-
-        /** Sign in with Apple is iOS-only */
-        val NOT_USED_ON_ANDROID = setOf("POST /auth/apple")
 
 
         fun normalise(path: String) = "/" + path.trim('/').replace(Regex("\\{[^}]+\\}"), "{}")

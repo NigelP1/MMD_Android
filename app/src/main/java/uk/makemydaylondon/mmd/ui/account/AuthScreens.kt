@@ -51,7 +51,7 @@ import uk.makemydaylondon.mmd.ui.common.SubmitButton
 /** Where the login form can lead */
 class LoginActions(
     val onLoggedIn: () -> Unit,
-    /** After Google sign-in created the account */
+    /** After Google or Apple sign-in created the account */
     val onNewAccount: () -> Unit,
     val onNeedsVerification: (email: String) -> Unit,
     val onForgotPassword: (email: String) -> Unit,
@@ -89,6 +89,7 @@ fun ColumnScope.LoginForm(actions: LoginActions, viewModel: LoginViewModel = hil
 
     Text(stringResource(R.string.login_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
     GoogleButton(busy = busy, onToken = viewModel::signInWithGoogle, onPickerOpened = viewModel::clearError)
+    AppleButton(busy = busy, onToken = viewModel::signInWithApple, onPageOpened = viewModel::clearError)
     PasskeyLoginButton(busy = busy, viewModel = viewModel)
     Text(
         stringResource(R.string.login_or_email),
@@ -153,6 +154,41 @@ private fun GoogleButton(busy: Boolean, onToken: (GoogleCredential.Token) -> Uni
         Text(stringResource(R.string.action_continue_with_google))
     }
     problem?.let { ErrorText(stringResource(it)) }
+}
+
+/**
+ * "Continue with Apple": opens Apple's page in a browser tab. The result
+ * comes back through [AppleSignIn.results] when the app reopens.
+ */
+@Composable
+private fun AppleButton(busy: Boolean, onToken: (AppleResult.Token) -> Unit, onPageOpened: () -> Unit) {
+    val context = LocalContext.current
+    val result by AppleSignIn.results.collectAsStateWithLifecycle()
+    var failed by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(result) {
+        when (val r = result ?: return@LaunchedEffect) {
+            is AppleResult.Token -> onToken(r)
+            AppleResult.Cancelled -> Unit
+            AppleResult.Failed -> failed = true
+        }
+        AppleSignIn.consume()
+    }
+
+    OutlinedButton(
+        onClick = {
+            failed = false
+            onPageOpened()
+            AppleSignIn.start(context)
+        },
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Icon(painterResource(R.drawable.ic_apple), contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(R.string.action_continue_with_apple))
+    }
+    if (failed) ErrorText(stringResource(R.string.apple_failed))
 }
 
 /** "Log in with a passkey": gets a challenge, shows the passkey sheet, then logs in with the result. */

@@ -36,6 +36,9 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
         buildConfigField("String", "MAPS_API_KEY", "\"$mapsApiKey\"")
         // The backend's Web OAuth client: Google ID tokens are issued for it (not a secret)
+        // Sign in with Apple uses Apple's web flow: the Services ID and the server's return URL (not secrets)
+        buildConfigField("String", "APPLE_SERVICES_ID", "\"uk.makemydaylondon.MMD.signin\"")
+        buildConfigField("String", "APPLE_REDIRECT_URI", "\"https://api.makemydaylondon.uk/auth/apple/callback\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"825957075898-t5o7bgjit1ef80vur1eoog3rkkmhamvb.apps.googleusercontent.com\"")
     }
 

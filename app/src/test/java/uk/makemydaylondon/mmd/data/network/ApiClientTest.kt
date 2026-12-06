@@ -106,6 +106,34 @@ class ApiClientTest {
     }
 
     @Test
+    fun appleSignInSendsTheTokenNonceAndFirstTimeName() = runBlocking {
+        respond(200, """{"token":"3|apple","token_expires_at":"2027-02-10T00:00:00+00:00","created":true,
+            "user":{"id":8,"first_name":"Ada","last_name":"Lovelace","email":"x@privaterelay.appleid.com","email_verified":true,"has_password":false}}""")
+
+        val response = AuthRepository(api, session).signInWithApple("a.b.c", "raw-nonce", "c0de", "Ada", "Lovelace")
+
+        assertThat(response.created).isTrue()
+        assertThat(session.awaitToken()).isEqualTo("3|apple")
+        val request = server.takeRequest()
+        assertThat("${request.method} ${request.url.encodedPath}").isEqualTo("POST /api/v1/auth/apple")
+        assertThat(request.body?.utf8()).isEqualTo(
+            """{"identity_token":"a.b.c","nonce":"raw-nonce","authorization_code":"c0de","first_name":"Ada",""" +
+                """"last_name":"Lovelace","device_name":"MapMyDay for Android"}""",
+        )
+    }
+
+    @Test
+    fun appleSignInLeavesOutWhatAppleDidntSend() = runBlocking {
+        respond(200, """{"token":"3|apple","token_expires_at":"2027-02-10T00:00:00+00:00",
+            "user":{"id":8,"first_name":"Ada","last_name":null,"email":"ada@example.com","email_verified":true}}""")
+
+        AuthRepository(api, session).signInWithApple("a.b.c", "raw-nonce", null, null, null)
+
+        assertThat(server.takeRequest().body?.utf8())
+            .isEqualTo("""{"identity_token":"a.b.c","nonce":"raw-nonce","device_name":"MapMyDay for Android"}""")
+    }
+
+    @Test
     fun changingThePasswordSendsBothAndKeepsThisDeviceSignedIn() = runBlocking {
         signedInAs("1|secret")
         respond(200, """{"message":"Your password has been changed. Your other devices have been logged out."}""")

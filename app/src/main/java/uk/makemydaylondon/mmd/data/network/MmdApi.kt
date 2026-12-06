@@ -16,6 +16,7 @@ import uk.makemydaylondon.mmd.data.model.DataEnvelope
 import uk.makemydaylondon.mmd.data.model.DeleteAccountRequest
 import uk.makemydaylondon.mmd.data.model.EmailRequest
 import uk.makemydaylondon.mmd.data.model.FavouriteVenue
+import uk.makemydaylondon.mmd.data.model.AppleSignInRequest
 import uk.makemydaylondon.mmd.data.model.GoogleSignInRequest
 import uk.makemydaylondon.mmd.data.model.LoginRequest
 import uk.makemydaylondon.mmd.data.model.LoginResponse
@@ -104,6 +105,9 @@ interface MmdApi {
 
     @POST("auth/google")
     suspend fun googleSignIn(@Body body: GoogleSignInRequest): LoginResponse
+
+    @POST("auth/apple")
+    suspend fun appleSignIn(@Body body: AppleSignInRequest): LoginResponse
 
     @POST("auth/passkeys/login/options")
     suspend fun passkeyLoginOptions(): PasskeyChallenge

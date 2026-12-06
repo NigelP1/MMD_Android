@@ -23,7 +23,7 @@ import uk.makemydaylondon.mmd.ui.common.MIN_PASSWORD_LENGTH
 
 sealed interface LoginOutcome {
     data object LoggedIn : LoginOutcome
-    /** Signed in with Google for the first time: worth offering the interests screen */
+    /** Signed in with Google or Apple for the first time: worth offering the interests screen */
     data object NewAccount : LoginOutcome
     /** Right password, but the address was never confirmed: a fresh code has been sent */
     data class NeedsVerification(val email: String) : LoginOutcome
@@ -50,6 +50,14 @@ class LoginViewModel @Inject constructor(private val auth: AuthRepository) : For
     fun signInWithGoogle(token: GoogleCredential.Token) {
         submit {
             val response = auth.signInWithGoogle(token.idToken, token.nonce)
+            if (response.created) LoginOutcome.NewAccount else LoginOutcome.LoggedIn
+        }
+    }
+
+    /** A 409 here means the address already has a password account: the server's message says so */
+    fun signInWithApple(token: AppleResult.Token) {
+        submit {
+            val response = auth.signInWithApple(token.identityToken, token.nonce, token.authorizationCode, token.firstName, token.lastName)
             if (response.created) LoginOutcome.NewAccount else LoginOutcome.LoggedIn
         }
     }

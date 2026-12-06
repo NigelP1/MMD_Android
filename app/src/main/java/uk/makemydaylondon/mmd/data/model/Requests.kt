@@ -28,6 +28,15 @@ import kotlinx.serialization.json.JsonObject
 
 @Serializable data class GoogleSignInRequest(val idToken: String, val nonce: String, val deviceName: String)
 
+@Serializable data class AppleSignInRequest(
+    val identityToken: String,
+    val nonce: String,
+    val authorizationCode: String?,
+    val firstName: String?,
+    val lastName: String?,
+    val deviceName: String,
+)
+
 @Serializable data class PasskeyLoginRequest(
     val challengeId: String,
     val credential: JsonObject,

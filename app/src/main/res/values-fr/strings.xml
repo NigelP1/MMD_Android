@@ -104,6 +104,7 @@
     <string name="login_title">Connexion</string>
     <string name="login_intro">Connectez-vous pour enregistrer des événements, planifier votre journée et recevoir des rappels.</string>
     <string name="action_continue_with_google">Continuer avec Google</string>
+    <string name="action_continue_with_apple">Continuer avec Apple</string>
     <string name="action_log_in_with_passkey">Se connecter avec une clé d’accès</string>
     <string name="passkey_none">Aucune clé d’accès MapMyDay sur cet appareil. Connectez-vous autrement, puis ajoutez-en une dans Compte › Clés d’accès.</string>
     <string name="passkey_failed">Les clés d’accès ne fonctionnent pas pour le moment. Réessayez plus tard.</string>
@@ -122,6 +123,7 @@
     <string name="login_or_email">ou utilisez votre e-mail</string>
     <string name="google_no_account">Aucun compte Google sur cet appareil. Ajoutez-en un dans les Paramètres, ou connectez-vous avec votre e-mail.</string>
     <string name="google_failed">La connexion avec Google a échoué. Réessayez, ou connectez-vous avec votre e-mail.</string>
+    <string name="apple_failed">La connexion avec Apple a échoué. Réessayez, ou connectez-vous avec votre e-mail.</string>
     <string name="field_email">E-mail</string>
     <string name="field_password">Mot de passe</string>
     <string name="field_new_password">Nouveau mot de passe</string>

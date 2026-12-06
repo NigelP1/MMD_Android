@@ -49,6 +49,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -87,7 +88,8 @@ private val PanelWidth = 380.dp
 /**
  * The map of venues and their list: in a pull-up sheet on phones, or a panel
  * down the side on tablets. [onBack] is set when this is a nearby search
- * (e.g. around a station) rather than the Explore tab.
+ * (e.g. around a station) rather than the Near me tab. [nearMeRequests]
+ * goes up each time the Near me tab is tapped.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,6 +97,7 @@ fun ExploreScreen(
     onOpenVenue: (id: Int, date: LocalDate?) -> Unit,
     onBack: (() -> Unit)? = null,
     onOpenInfo: (() -> Unit)? = null,
+    nearMeRequests: Int = 0,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
     val search by viewModel.search.collectAsStateWithLifecycle()
@@ -115,7 +118,7 @@ fun ExploreScreen(
         nearMeAwaitingPermission = false
     }
 
-    // On the Explore tab, ask for location once, then start from the person
+    // On the Near me tab, ask for location once, then start from the person
     LaunchedEffect(Unit) {
         if (onBack != null) return@LaunchedEffect
         if (viewModel.hasLocationPermission) {
@@ -137,6 +140,14 @@ fun ExploreScreen(
         } else {
             nearMeAwaitingPermission = true
             permissionLauncher.launch(LocationService.PERMISSIONS)
+        }
+    }
+    // A tap on the Near me tab: find the person and show what's on around them
+    var handledNearMeRequests by rememberSaveable { mutableIntStateOf(nearMeRequests) }
+    LaunchedEffect(nearMeRequests) {
+        if (nearMeRequests != handledNearMeRequests) {
+            handledNearMeRequests = nearMeRequests
+            onNearMe()
         }
     }
     val openVenue = { id: Int -> onOpenVenue(id, search.date.takeIf { it != London.today() }) }

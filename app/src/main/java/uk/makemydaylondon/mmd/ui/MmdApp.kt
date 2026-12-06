@@ -12,11 +12,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -86,7 +87,7 @@ private enum class TopLevel(
     /** On wide screens the tab's list stays beside what's chosen from it */
     val hasListPane: Boolean = false,
 ) {
-    Explore(ExploreRoute, ExploreRoute::class, R.string.tab_explore, Icons.Filled.Explore, Icons.Outlined.Explore),
+    NearMe(ExploreRoute, ExploreRoute::class, R.string.tab_near_me, Icons.Filled.NearMe, Icons.Outlined.NearMe),
     Search(SearchRoute, SearchRoute::class, R.string.tab_search, Icons.Filled.Search, Icons.Outlined.Search, hasListPane = true),
     DayPlan(SavedRoute, SavedRoute::class, R.string.tab_day_plan, Icons.Filled.WbSunny, Icons.Outlined.WbSunny, hasListPane = true),
     Account(AccountRoute, AccountRoute::class, R.string.tab_account, Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle),
@@ -134,7 +135,9 @@ fun MmdApp(appViewModel: AppViewModel = hiltViewModel()) {
     val navController = rememberNavController()
     // Detail screens belong to the tab that opened them, so the tab changes
     // only when one is chosen or when a tab's first screen comes back into view
-    var currentTab by rememberSaveable { mutableStateOf(TopLevel.Explore) }
+    var currentTab by rememberSaveable { mutableStateOf(TopLevel.NearMe) }
+    // Each tap on the Near me tab finds the person again
+    var nearMeRequests by rememberSaveable { mutableIntStateOf(0) }
     val currentEntry by navController.currentBackStackEntryAsState()
     LaunchedEffect(currentEntry) {
         currentEntry?.let(TopLevel::of)?.let { currentTab = it }
@@ -147,6 +150,7 @@ fun MmdApp(appViewModel: AppViewModel = hiltViewModel()) {
                 item(
                     selected = selected,
                     onClick = {
+                        if (tab == TopLevel.NearMe) nearMeRequests++
                         if (selected) {
                             // Tapping the current tab goes back to its first screen
                             navController.popBackStack(tab.route, inclusive = false)
@@ -165,10 +169,10 @@ fun MmdApp(appViewModel: AppViewModel = hiltViewModel()) {
             }
         },
     ) {
-        // Walking directions are drawn on the Explore tab's map
+        // Walking directions are drawn on the Near me tab's map
         val showMap = {
-            if (currentTab != TopLevel.Explore) {
-                currentTab = TopLevel.Explore
+            if (currentTab != TopLevel.NearMe) {
+                currentTab = TopLevel.NearMe
                 navController.navigate(ExploreRoute) {
                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                     launchSingleTop = true
@@ -187,7 +191,7 @@ fun MmdApp(appViewModel: AppViewModel = hiltViewModel()) {
                     ListPane(currentTab, navController, nav, Modifier.width(ListPaneWidth).fillMaxHeight())
                     VerticalDivider()
                 }
-                MmdNavHost(navController, nav, twoPane, Modifier.weight(1f))
+                MmdNavHost(navController, nav, twoPane, nearMeRequests, Modifier.weight(1f))
             }
         }
     }
@@ -245,7 +249,7 @@ private fun ListPane(tab: TopLevel, navController: NavHostController, nav: AppNa
                         onLogIn = nav::logIn,
                         selection = selection,
                     )
-                    TopLevel.Explore, TopLevel.Account -> Unit
+                    TopLevel.NearMe, TopLevel.Account -> Unit
                 }
             }
         }
@@ -268,7 +272,13 @@ private fun DetailPlaceholder() {
 }
 
 @Composable
-private fun MmdNavHost(navController: NavHostController, nav: AppNavigation, twoPane: Boolean, modifier: Modifier) {
+private fun MmdNavHost(
+    navController: NavHostController,
+    nav: AppNavigation,
+    twoPane: Boolean,
+    nearMeRequests: Int,
+    modifier: Modifier,
+) {
     val back: () -> Unit = { navController.popBackStack() }
     val loginActions = LoginActions(
         onLoggedIn = navController::finishSignIn,
@@ -285,7 +295,11 @@ private fun MmdNavHost(navController: NavHostController, nav: AppNavigation, two
         // Tabs. In two-pane mode the list pane shows Search and the Day Plan, and
         // this side waits for something to be chosen.
         composable<ExploreRoute> {
-            ExploreScreen(onOpenVenue = nav::openVenue, onOpenInfo = { navController.navigate(InfoRoute) })
+            ExploreScreen(
+                onOpenVenue = nav::openVenue,
+                onOpenInfo = { navController.navigate(InfoRoute) },
+                nearMeRequests = nearMeRequests,
+            )
         }
         composable<SearchRoute> {
             if (twoPane) {

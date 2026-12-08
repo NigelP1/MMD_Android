@@ -36,6 +36,7 @@
     <string name="explore_no_events">No events nearby on this day.</string>
     <string name="action_near_me">Near me</string>
     <string name="action_close">Close</string>
+    <string name="action_done">Done</string>
     <string name="action_open_settings">Open Settings</string>
     <string name="map_search_here">Search here</string>
     <string name="location_denied_title">Location is turned off</string>
@@ -156,18 +157,16 @@
     <string name="log_out_everywhere_message">You\'ll need to log in again on this and every other device.</string>
 
     <!-- Interests -->
-    <string name="interests_menu">Interests and emails</string>
     <string name="interests_title">Interests</string>
     <string name="interests_header">What do you enjoy?</string>
-    <string name="interests_footer">Used for the weekly email of new events, and to filter the map if you choose.</string>
     <string name="interests_only_mine">Only show my interests</string>
-    <string name="interests_only_mine_help">The map shows only venues matching your interests.</string>
+    <string name="interests_only_mine_help">Show only these selected interests on the map</string>
     <string name="interests_only_mine_none">Choose some interests first.</string>
-    <string name="emails_header">Emails</string>
+    <string name="emails_title">Emails</string>
     <string name="emails_new_events">New events</string>
     <string name="emails_new_events_help">Mondays, new events at your favourite venues</string>
     <string name="emails_ending_soon">Ending soon</string>
-    <string name="emails_ending_soon_help">8am, when a saved event is about to finish</string>
+    <string name="emails_ending_soon_help">8am the day before a saved event finishes</string>
     <string name="emails_day_plan_reminders">Day Plan reminders</string>
     <string name="emails_day_plan_reminders_help">6pm the evening before, with tomorrow\'s plan</string>
     <string name="emails_new_events_no_favourites">Favourite a venue to get its new events.</string>

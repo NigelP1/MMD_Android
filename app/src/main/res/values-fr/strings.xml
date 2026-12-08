@@ -34,6 +34,7 @@
     <string name="explore_no_events">Aucun événement à proximité ce jour-là.</string>
     <string name="action_near_me">À proximité</string>
     <string name="action_close">Fermer</string>
+    <string name="action_done">OK</string>
     <string name="action_open_settings">Ouvrir les paramètres</string>
     <string name="map_search_here">Point de recherche</string>
     <string name="location_denied_title">Position désactivée</string>
@@ -155,18 +156,16 @@
     <string name="log_out_everywhere_message">Vous devrez vous reconnecter sur cet appareil et sur tous les autres.</string>
 
     <!-- Centres d’intérêt -->
-    <string name="interests_menu">Centres d’intérêt et e-mails</string>
     <string name="interests_title">Centres d’intérêt</string>
     <string name="interests_header">Qu’aimez-vous ?</string>
-    <string name="interests_footer">Utilisés pour l’e-mail hebdomadaire des nouveaux événements et, si vous le souhaitez, pour filtrer la carte.</string>
     <string name="interests_only_mine">Afficher uniquement mes centres d’intérêt</string>
-    <string name="interests_only_mine_help">La carte affiche uniquement les lieux correspondant à vos centres d’intérêt.</string>
+    <string name="interests_only_mine_help">Afficher uniquement ces centres d’intérêt sur la carte</string>
     <string name="interests_only_mine_none">Choisissez d’abord des centres d’intérêt.</string>
-    <string name="emails_header">E-mails</string>
+    <string name="emails_title">E-mails</string>
     <string name="emails_new_events">Nouveaux événements</string>
     <string name="emails_new_events_help">Le lundi, les nouveaux événements dans vos lieux favoris</string>
     <string name="emails_ending_soon">Bientôt terminés</string>
-    <string name="emails_ending_soon_help">À 8 h, lorsqu’un événement enregistré est sur le point de se terminer</string>
+    <string name="emails_ending_soon_help">À 8 h, la veille de la fin d’un événement enregistré</string>
     <string name="emails_day_plan_reminders">Rappels du programme</string>
     <string name="emails_day_plan_reminders_help">À 18 h la veille, avec le programme du lendemain</string>
     <string name="emails_new_events_no_favourites">Ajoutez un lieu à vos favoris pour recevoir ses nouveaux événements.</string>

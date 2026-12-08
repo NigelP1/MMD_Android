@@ -8,26 +8,27 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import uk.makemydaylondon.mmd.data.model.Interest
 import uk.makemydaylondon.mmd.data.model.Profile
 import uk.makemydaylondon.mmd.data.network.ApiException
+import uk.makemydaylondon.mmd.data.repository.DayPlanStore
 import uk.makemydaylondon.mmd.data.repository.MeRepository
 import uk.makemydaylondon.mmd.di.ApplicationScope
 import uk.makemydaylondon.mmd.ui.common.LoadState
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import uk.makemydaylondon.mmd.data.repository.DayPlanStore
 
 /**
- * Interests and email preferences. Changes save shortly after the last one,
- * so tapping several interests in a row sends one request.
+ * Interests and email preferences, for the Interests and Emails sheets (and
+ * the Interests page after creating an account). Changes save shortly after
+ * the last one, so tapping several interests in a row sends one request.
  */
 @HiltViewModel
-class InterestsViewModel @Inject constructor(
+class PreferencesViewModel @Inject constructor(
     private val me: MeRepository,
     dayPlan: DayPlanStore,
     @ApplicationScope private val appScope: CoroutineScope,
@@ -47,7 +48,12 @@ class InterestsViewModel @Inject constructor(
 
     /** What the server has */
     private var stored: Profile? = null
+    /** The pause before saving */
     private var saveJob: Job? = null
+    /** A save started by [close], which outlives the screen */
+    private var closingSave: Job? = null
+    /** Closed since loading, so the next [open] fetches the profile again */
+    private var stale = false
 
     init {
         load()
@@ -56,11 +62,30 @@ class InterestsViewModel @Inject constructor(
     fun load() {
         viewModelScope.launch {
             _state.value = LoadState.Loading
+            // Wait for changes made just before closing, so they aren't overwritten
+            closingSave?.join()
             _state.value = try {
                 me.profile().also { stored = it }.let { LoadState.Loaded(it) }
             } catch (e: ApiException) {
                 LoadState.Failed(e)
             }
+        }
+    }
+
+    /** A sheet is opening: reload if it has been closed before, as it may have changed elsewhere */
+    fun open() {
+        if (stale) {
+            stale = false
+            load()
+        }
+    }
+
+    /** A sheet is closing: save any change now rather than after the pause */
+    fun close() {
+        stale = true
+        if (saveJob?.isActive == true) {
+            saveJob?.cancel()
+            closingSave = appScope.launch { save() }
         }
     }
 
@@ -102,7 +127,7 @@ class InterestsViewModel @Inject constructor(
     /** Leaving during the pause cancels the save above, so finish it outside the screen */
     override fun onCleared() {
         val profile = (_state.value as? LoadState.Loaded)?.value
-        if (profile != null && profile != stored) {
+        if (profile != null && profile != stored && closingSave?.isActive != true) {
             appScope.launch { runCatching { me.updateProfile(profile) } }
         }
     }

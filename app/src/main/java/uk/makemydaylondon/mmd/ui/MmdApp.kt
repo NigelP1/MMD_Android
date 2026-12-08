@@ -339,7 +339,6 @@ private fun MmdNavHost(
         composable<AccountRoute> {
             AccountScreen(
                 loginActions = loginActions,
-                onOpenInterests = { navController.navigate(InterestsRoute) },
                 onOpenDeleteAccount = { navController.navigate(DeleteAccountRoute) },
                 onOpenInfo = { navController.navigate(InfoRoute) },
                 onOpenPasskeys = { navController.navigate(PasskeysRoute) },

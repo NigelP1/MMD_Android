@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DevicesOther
+import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Key
@@ -42,7 +43,6 @@ import uk.makemydaylondon.mmd.ui.common.ReadableColumn
 @Composable
 fun AccountScreen(
     loginActions: LoginActions,
-    onOpenInterests: () -> Unit,
     onOpenDeleteAccount: () -> Unit,
     onOpenInfo: () -> Unit,
     onOpenPasskeys: () -> Unit,
@@ -60,7 +60,7 @@ fun AccountScreen(
                 MenuRow(Icons.Outlined.Info, stringResource(R.string.info_title), onOpenInfo)
             }
             is SessionState.SignedIn -> ReadableColumn(modifier) {
-                AccountDetails(s.account, viewModel, onOpenInterests, onOpenDeleteAccount, onOpenInfo, onOpenPasskeys, onOpenChangePassword)
+                AccountDetails(s.account, viewModel, onOpenDeleteAccount, onOpenInfo, onOpenPasskeys, onOpenChangePassword)
             }
         }
     }
@@ -70,7 +70,6 @@ fun AccountScreen(
 private fun AccountDetails(
     account: Account,
     viewModel: AccountViewModel,
-    onOpenInterests: () -> Unit,
     onOpenDeleteAccount: () -> Unit,
     onOpenInfo: () -> Unit,
     onOpenPasskeys: () -> Unit,
@@ -79,13 +78,15 @@ private fun AccountDetails(
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
     var confirmingLogOutAll by rememberSaveable { mutableStateOf(false) }
+    var openPreferences by rememberSaveable { mutableStateOf<PreferencesPart?>(null) }
 
     Column {
         Text(account.fullName, style = MaterialTheme.typography.headlineSmall)
         Text(account.email, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     HorizontalDivider()
-    MenuRow(Icons.Outlined.FavoriteBorder, stringResource(R.string.interests_menu), onOpenInterests)
+    MenuRow(Icons.Outlined.FavoriteBorder, stringResource(R.string.interests_title), { openPreferences = PreferencesPart.Interests })
+    MenuRow(Icons.Outlined.Email, stringResource(R.string.emails_title), { openPreferences = PreferencesPart.Emails })
     MenuRow(Icons.Outlined.Key, stringResource(R.string.passkeys_title), onOpenPasskeys)
     // Hidden only when the account certainly has no password
     if (account.hasPassword != false) {
@@ -98,6 +99,8 @@ private fun AccountDetails(
     GeneralError(error, shownFields = emptyList())
     HorizontalDivider()
     MenuRow(Icons.Outlined.DeleteOutline, stringResource(R.string.delete_account_title), onOpenDeleteAccount, destructive = true)
+
+    openPreferences?.let { PreferencesSheet(it, onDismiss = { openPreferences = null }) }
 
     if (confirmingLogOutAll) {
         AlertDialog(
@@ -115,7 +118,7 @@ private fun AccountDetails(
     }
 }
 
-/** A tappable line in a menu, e.g. "Interests and emails" */
+/** A tappable line in a menu, e.g. "Interests" */
 @Composable
 fun MenuRow(icon: ImageVector, text: String, onClick: () -> Unit, enabled: Boolean = true, destructive: Boolean = false) {
     val color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
